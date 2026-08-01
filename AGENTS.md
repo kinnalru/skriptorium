@@ -13,6 +13,7 @@ Guidelines for autonomous coding agents working on `Skiptorium`.
 - **Проект — Ruby gem** — структура должна соответствовать соглашениям RubyGems (`lib/`, `bin/`, `*.gemspec`).
 - **Плагиновая архитектура** — новые source/destination добавляются через наследование от `BaseSource` / `BaseDestination`, а не через изменение основного модуля.
 - **Playwright — опциональная зависимость** — hashnode destination использует `playwright-ruby-client`, но gem должен собираться без него (`rescue LoadError`).
+- **hasnode**- вообще надо игнорировать
 
 ---
 
@@ -27,16 +28,10 @@ Guidelines for autonomous coding agents working on `Skiptorium`.
 
 - (при необходимости) `guides/DESIGN.md` — брендинг, аватар проекта
 
-### Планирование
-
-- `specs/TZ.md` — техническое задание проекта
-
----
 
 ## Specifications
 
 - Файлы спецификаций находятся в директории `specs/`
-- `specs/TZ.md` — техническое задание с требованиями и архитектурными решениями
 - Спецификации должны обновляться при изменении публичного API или CLI
 
 ---
@@ -47,7 +42,6 @@ Guidelines for autonomous coding agents working on `Skiptorium`.
 - **Testing:** RSpec 3.x + WebMock
 - **HTTP Client:** Faraday
 - **Markdown Processing:** Redcarpet, ReverseMarkdown, FrontMatterParser
-- **Optional Browser Automation:** Playwright (для hashnode)
 - **Build / Task Runner:** Makefile
 - **Version:** `lib/skiptorium/version.rb`
 - **Config Format:** YAML с интерполяцией `${ENV}`
@@ -63,8 +57,6 @@ make test
 # Or directly with bundler
 bundle exec rspec
 
-# Run with coverage (если настроено)
-bundle exec rspec --format documentation
 ```
 
 ---
