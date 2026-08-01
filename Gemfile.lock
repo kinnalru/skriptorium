@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    skiptorium (0.1.0)
+    skiptorium (0.1.1)
       activesupport (~> 8.1)
       base64 (~> 0.3)
       faraday (~> 2.14)
@@ -161,7 +161,7 @@ CHECKSUMS
   rss (0.3.3) sha256=37ef1ec4d691d67edbe92159079a4e89a0965e6a6b32246009ae3d734d12d1ab
   russian (1.0.0) sha256=cb9234d03c535b193b7933d77b855653d0037d05fe442aaac43f1c28d5d9b54a
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
-  skiptorium (0.1.0)
+  skiptorium (0.1.1)
   tzinfo (2.0.6) sha256=8daf828cc77bcf7d63b0e3bdb6caa47e2272dcfaf4fbfe46f8c3a9df087a829b
   uri (1.1.1) sha256=379fa58d27ffb1387eaada68c749d1426738bd0f654d812fcc07e7568f5c57c6
   webmock (3.26.2) sha256=774556f2ea6371846cca68c01769b2eac0d134492d21f6d0ab5dd643965a4c90
