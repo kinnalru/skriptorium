@@ -4,7 +4,8 @@ require 'russian'
 
 module Skriptorium
   class Article
-    attr_reader :id, :title, :content, :tags, :canonical_url, :published_at, :cover_image, :slug
+    attr_reader :id, :title, :content, :tags, :canonical_url, :published_at, :slug
+    attr_accessor :cover_image
 
     FRONT_MATTER_RX = /---([\s\S]*?)---/.freeze
     FRONT_MATTER_LINE_RX = /^(?<key>\w+)\s*:\s*(?<value>.*)/.freeze

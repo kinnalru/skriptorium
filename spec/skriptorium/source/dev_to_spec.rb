@@ -7,6 +7,7 @@ RSpec.describe Skriptorium::DevTo::Source do
     let(:source) { described_class.new('api_key' => 'testkey123', 'limit' => 2) }
 
     before do
+      allow(FastImage).to receive(:size).and_return([200, 100])
       stub_request(:get, 'https://dev.to/api/articles/me.json')
         .with(
           headers: { 'api-key' => 'testkey123' },
@@ -32,6 +33,11 @@ RSpec.describe Skriptorium::DevTo::Source do
 
   describe '#fetch_latest with username (public)' do
     let(:source) { described_class.new('username' => 'kinnalru', 'limit' => 2) }
+
+    before do
+      allow(FastImage).to receive(:size).and_return([200, 100])
+    end
+
     let(:list_items) do
       [
         { 'id' => 4198697, 'title' => 'Syncerman', 'slug' => 'syncerman' },

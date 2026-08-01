@@ -5,6 +5,7 @@ PATH
       activesupport (~> 8.1)
       base64 (~> 0.3)
       faraday (~> 2.14)
+      fastimage (~> 2.4)
       front_matter_parser (~> 1.0)
       redcarpet (~> 3.6)
       reverse_markdown (~> 3.0)
@@ -44,6 +45,7 @@ GEM
       logger
     faraday-net_http (3.4.4)
       net-http (~> 0.5)
+    fastimage (2.4.1)
     front_matter_parser (1.0.1)
     hashdiff (1.2.1)
     i18n (1.15.2)

@@ -31,4 +31,5 @@ Gem::Specification.new 'skriptorium' do |spec|
   spec.add_runtime_dependency 'reverse_markdown', '~> 3.0'
   spec.add_runtime_dependency 'rss', '~> 0.3'
   spec.add_runtime_dependency 'russian', '~> 1.0'
+  spec.add_runtime_dependency 'fastimage', '~> 2.4'
 end
