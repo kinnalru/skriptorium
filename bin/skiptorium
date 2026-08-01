@@ -1,0 +1,117 @@
+#!/usr/bin/env ruby
+
+require 'optparse'
+require 'skiptorium'
+
+class SkiptoriumCLI
+
+  def self.run(args)
+    command = args.shift || 'sync'
+
+    case command
+    when 'sync', 's'
+      run_sync(args)
+    when 'validate', 'v'
+      run_validate(args)
+    when 'version'
+      puts "Skiptorium #{Skiptorium::VERSION}"
+    when 'help', '-h', '--help'
+      print_help
+    else
+      $stderr.puts "Unknown command: #{command}"
+      print_help
+      exit 1
+    end
+  rescue Skiptorium::Error => e
+    $stderr.puts "Error: #{e.message}"
+    exit 1
+  end
+
+  def self.run_sync(args)
+    options = { config: 'config.yml', dry_run: false, verbose: false }
+
+    OptionParser.new do |opts|
+      opts.banner = "Usage: skiptorium sync [options]"
+      opts.separator ""
+      opts.separator "Options:"
+
+      opts.on("-c", "--config PATH", "Path to configuration file (default: config.yml)") do |path|
+        options[:config] = path
+      end
+
+      opts.on("-n", "--dry-run", "Show what would be published without actually doing it") do
+        options[:dry_run] = true
+      end
+
+      opts.on("-v", "--verbose", "Enable verbose output") do
+        options[:verbose] = true
+      end
+
+      opts.on("-h", "--help", "Show this help") do
+        puts opts
+        exit
+      end
+    end.parse!(args)
+
+    unless File.exist?(options[:config])
+      $stderr.puts "Config file not found: #{options[:config]}"
+      exit 1
+    end
+
+    Skiptorium.run(options[:config], dry_run: options[:dry_run], verbose: options[:verbose])
+  end
+
+  def self.run_validate(args)
+    options = { config: 'config.yml' }
+
+    OptionParser.new do |opts|
+      opts.banner = "Usage: skiptorium validate [options]"
+      opts.separator ""
+      opts.separator "Options:"
+
+      opts.on("-c", "--config PATH", "Path to configuration file (default: config.yml)") do |path|
+        options[:config] = path
+      end
+
+      opts.on("-h", "--help", "Show this help") do
+        puts opts
+        exit
+      end
+    end.parse!(args)
+
+    unless File.exist?(options[:config])
+      $stderr.puts "Config file not found: #{options[:config]}"
+      exit 1
+    end
+
+    config = Skiptorium::Config.load(options[:config])
+    puts "Configuration is valid."
+    puts "Source: #{config.source['type']}"
+    puts "Destinations: #{config.destinations.map { |d| d['type'] }.join(', ')}"
+  rescue => e
+    $stderr.puts "Invalid configuration: #{e.message}"
+    exit 1
+  end
+
+  def self.print_help
+    puts <<~HELP
+      Skiptorium #{Skiptorium::VERSION}
+
+      Usage: skiptorium COMMAND [options]
+
+      Commands:
+        sync       Synchronize latest articles from source to destinations
+        validate   Validate configuration file
+        version    Show version
+        help       Show this help
+
+      Global options:
+        -c, --config PATH    Path to configuration file (default: config.yml)
+        -n, --dry-run        Show what would be published without actually doing it
+        -v, --verbose        Enable verbose output
+        -h, --help           Show help for a command
+    HELP
+  end
+end
+
+SkiptoriumCLI.run(ARGV)

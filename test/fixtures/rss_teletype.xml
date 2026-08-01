@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+  xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/">
+  <channel>
+    <title>Samoilenko Yuri</title>
+    <link>https://teletype.in/@jerry_ru?utm_source=teletype&amp;utm_medium=feed_rss&amp;utm_campaign=jerry_ru</link>
+    <description>Lead developer and technical writer @ RNDSOFT  // Ruby 💕 
+
+Тут пишу про интересное, чем занимаюсь на работе - IT, проектирование, разработка...</description>
+    <pubDate>Mon, 27 Jul 2026 20:58:12 +0000</pubDate>
+    <lastBuildDate>Mon, 27 Jul 2026 20:58:12 +0000</lastBuildDate>
+    <item>
+      <title>Syncerman: от bash-скриптов к Go cli для пяти облаков одновременно</title>
+      <link>https://teletype.in/@jerry_ru/NpCFHTA1uZQ?utm_source=teletype&amp;utm_medium=feed_rss&amp;utm_campaign=jerry_ru</link>
+      <description>&lt;img src=&quot;https://img3.teletype.in/files/a3/78/a378884e-5416-4669-b2fb-a001bce9d848.png&quot;&gt;&lt;/img&gt;Иногда, чтобы решить свою проблему, приходится написать инструмент. А иногда — чтобы написать инструмент, приходится решить свою проблему. Короче, как обычно, всё началось не с идеи сделать утилиту, а с того, что добавилась пара важных документов (по иппотке) к существующему зоопарку данных, которые надо хранить.</description>
+      <pubDate>Tue, 21 Jul 2026 15:46:22 +0000</pubDate>
+      <guid isPermaLink="true">https://teletype.in/@jerry_ru/NpCFHTA1uZQ</guid>
+      <content:encoded>
+  &lt;figure id=&quot;IDYK&quot; class=&quot;m_column&quot;&gt;
+    &lt;img src=&quot;https://img3.teletype.in/files/a3/78/a378884e-5416-4669-b2fb-a001bce9d848.png&quot; width=&quot;1768&quot; /&gt;
+  &lt;/figure&gt;
+  &lt;p id=&quot;Z4r2&quot;&gt;Иногда, чтобы решить свою проблему, приходится написать инструмент. А иногда — чтобы написать инструмент, приходится решить свою проблему. Короче, как обычно, всё началось не с идеи сделать утилиту, а с того, что добавилась пара важных документов (по иппотке) к существующему зоопарку данных, которые надо хранить.&lt;/p&gt;
+  &lt;h3 id=&quot;Be8d&quot;&gt;Как я к этому пришел&lt;/h3&gt;
+  &lt;p id=&quot;xuVl&quot;&gt;У меня давно назрела проблема: синхронизировать разные файлы с разных рабочих мест — по крайней мере дома и на работе. Документы (важные), сохранения из игр, книги для читалки. Ну и надёжный архив всего этого добра, потому что терять даже что-то незначительное это боль 🤕.&lt;/p&gt;
+  &lt;p id=&quot;VVdw&quot;&gt;Просто положить всё в одно облако — хорошо, но нужен ещё постоянный процесс актуализации. &lt;code&gt;Яндекс Диск&lt;/code&gt; работает, &lt;code&gt;Google Drive&lt;/code&gt; может изменить условия, &lt;code&gt;Dropbox&lt;/code&gt; может внезапно ограничить доступ. Поэтому идея была простая: &lt;strong&gt;хранить копии везде&lt;/strong&gt;. &lt;code&gt;Яндекс Диск&lt;/code&gt;, &lt;code&gt;Google Drive&lt;/code&gt;, &lt;code&gt;Mail.ru Cloud&lt;/code&gt;, &lt;code&gt;Dropbox&lt;/code&gt; — чем больше, тем надёжнее. Только файлы, только хардкор! &lt;/p&gt;
+  &lt;p id=&quot;nq1A&quot;&gt;&lt;br /&gt;Раньше я обходился консольным демоном &lt;code&gt;yandex-disk&lt;/code&gt; — он работал, но только с Яндексом. Потом перешёл на самописные bash-скрипты, которые вызывали &lt;a href=&quot;https://rclone.org/&quot; target=&quot;_blank&quot;&gt;rclone&lt;/a&gt; напрямую. Это работало… до поры до времени. Конфигурация разрасталась, порядок синхронизации был важен (нельзя синкать из пустого облака в другое до того, как туда прилетели файлы) и всякое подобное. Проблема!&lt;/p&gt;
+  &lt;p id=&quot;yxo0&quot;&gt;Когда появились нормальные ИИ-ассистенты для кодинга, я решил, что пора пробовать, а мне нужен нормальный инструмент. Declarative configuration, predictable order, automatic error handling и пр. Так родился &lt;a href=&quot;https://gitlab.com/kinnalru/syncerman&quot; target=&quot;_blank&quot;&gt;Syncerman&lt;/a&gt;.&lt;/p&gt;
+  &lt;h3 id=&quot;hK4h&quot;&gt;&lt;s&gt;Из говна и палок&lt;/s&gt; архитектура и технологии&lt;/h3&gt;
+  &lt;p id=&quot;8efP&quot;&gt;&lt;code&gt;Syncerman&lt;/code&gt; написан на &lt;strong&gt;Go&lt;/strong&gt; — выбрал его только за простоту распространения (один бинарник).&lt;/p&gt;
+  &lt;p id=&quot;jtkg&quot;&gt;В основе лежит &lt;a href=&quot;https://rclone.org/bisync/&quot; target=&quot;_blank&quot;&gt;rclone bisync&lt;/a&gt; — двусторонняя синхронизация с сохранением метаданных. &lt;code&gt;Syncerman&lt;/code&gt; не пытается переизобрести колесо синхронизации, а выступает оркестратором над &lt;code&gt;rclone&lt;/code&gt;, предоставляя удобный CLI и YAML-конфигурацию. Никаких серверов и БД.&lt;/p&gt;
+  &lt;h3 id=&quot;Hkbu&quot;&gt;YAML-конфигурация&lt;/h3&gt;
+  &lt;p id=&quot;PgEt&quot;&gt;Вместо папок с ссылками на bash-скрипты — чёткая структура:&lt;/p&gt;
+  &lt;pre id=&quot;USS9&quot; data-lang=&quot;yaml&quot;&gt;jobs:
+  important:
+    name: &amp;quot;Важное&amp;quot;
+    priority: 10
+    tasks:
+      - from: &amp;quot;local:/home/jerry/cloud/mirror/Documents&amp;quot;
+        to:
+          - path: &amp;quot;gdrive:folders/Documents&amp;quot;
+          - path: &amp;quot;ydisk:folders/Documents&amp;quot;
+      - from: local:Наследие
+        to:
+          - path: gdrive:Наследие/
+            args: [ &amp;quot;--force&amp;quot; ]
+          - path: ydisk:Наследие/
+            args: [ &amp;quot;--force&amp;quot; ]
+          - path: mailru:Наследие/
+            args: [ &amp;quot;--force&amp;quot; ]
+
+  games:
+    name: &amp;quot;игрули&amp;quot;
+    priority: 20
+    tasks:
+      - from: &amp;quot;local:games_sync&amp;quot;
+        to:
+          - path: &amp;quot;ydisk:folders/games_sync&amp;quot;&lt;/pre&gt;
+  &lt;p id=&quot;BSFP&quot;&gt;Порядок &lt;strong&gt;tasks&lt;/strong&gt; и &lt;strong&gt;to&lt;/strong&gt; внутри массивов сохраняется строго. Это критично для цепочек: &lt;code&gt;local → Google Drive → Yandex Disk&lt;/code&gt;. Без этого — катастрофа.&lt;/p&gt;
+  &lt;h3 id=&quot;sRPV&quot;&gt;Проблемасики&lt;/h3&gt;
+  &lt;p id=&quot;eMgG&quot;&gt;&lt;code&gt;rclone bisync&lt;/code&gt; требует state-файлы для работы (они лежат где-то в папке пользователя). При первом запуске на новой паре путей он падает с ошибкой &lt;em&gt;&amp;quot;cannot find prior Path1 or Path2 listings&amp;quot;&lt;/em&gt;. Syncerman детектирует это по двум паттернам в выводе и автоматически перезапускает синхронизацию с флагом &lt;code&gt;--resync&lt;/code&gt;. Пользователь даже не замечает проблемы. Раньше делал руками.&lt;/p&gt;
+  &lt;p id=&quot;imKH&quot;&gt;На ранних этапах обнаружился критический баг: из-за использования map в Go порядок выполнения целей был недетерминированным. Для линейных цепочек это катастрофа: если сначала синкать из пустого &lt;code&gt;Yandex&lt;/code&gt; в &lt;code&gt;Google&lt;/code&gt;, а потом из локальной папки в &lt;code&gt;Google&lt;/code&gt; — быть беде. Проблема! Так появились массивы.&lt;/p&gt;
+  &lt;h3 id=&quot;kWCn&quot;&gt;Результат&lt;/h3&gt;
+  &lt;p id=&quot;nH30&quot;&gt;&lt;a href=&quot;https://gitlab.com/kinnalru/syncerman&quot; target=&quot;_blank&quot;&gt;Syncerman&lt;/a&gt; версии **0.3.6** сейчас работает в production — то есть на моих машинах :) Само собой нужны пруфы, и их есть у меня!&lt;/p&gt;
+  &lt;ul id=&quot;rmas&quot;&gt;
+    &lt;li id=&quot;exGG&quot;&gt;бинарники для Linux и Windows (сборка сразу подо всё)&lt;/li&gt;
+    &lt;li id=&quot;Mea6&quot;&gt;GitLab CI как в лучших домах&lt;/li&gt;
+    &lt;li id=&quot;tbNO&quot;&gt;Покрытие тестами - самому было бы лень писать а тут юнит-тесты для всех ключевых пакетов (config, rclone, sync), интеграционные тесты (не просто интеграционные а целые &lt;strong&gt;bash-сценарии с десятком шагов&lt;/strong&gt;).&lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;p id=&quot;uFDI&quot;&gt;Публичные репозитории (это мой фетиш):&lt;/p&gt;
+  &lt;ul id=&quot;0Rdg&quot;&gt;
+    &lt;li id=&quot;fqVe&quot;&gt;Gitlab &lt;a href=&quot;https://gitlab.com/kinnalru/syncerman&quot; target=&quot;_blank&quot;&gt;https://gitlab.com/kinnalru/syncerman&lt;/a&gt;&lt;/li&gt;
+    &lt;li id=&quot;QP9Z&quot;&gt;Github &lt;a href=&quot;https://github.com/kinnalru/syncerman&quot; target=&quot;_blank&quot;&gt;https://github.com/kinnalru/syncerman&lt;/a&gt;&lt;/li&gt;
+    &lt;li id=&quot;HGZ3&quot;&gt;Gitflic &lt;a href=&quot;https://gitflic.ru/project/kinnalru/syncerman&quot; target=&quot;_blank&quot;&gt;https://gitflic.ru/project/kinnalru/syncerman&lt;/a&gt;&lt;/li&gt;
+    &lt;li id=&quot;zG5B&quot;&gt;Gitverse &lt;a href=&quot;https://gitverse.ru/kinnalru/syncerman&quot; target=&quot;_blank&quot;&gt;https://gitverse.ru/kinnalru/syncerman&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;h3 id=&quot;gmfZ&quot;&gt;Использование&lt;/h3&gt;
+  &lt;p id=&quot;KC8f&quot;&gt;Мой &lt;code&gt;crontab&lt;/code&gt; выглядит так:&lt;/p&gt;
+  &lt;pre id=&quot;gOCW&quot; data-lang=&quot;bash&quot;&gt;# Синхронизация документов и сохранений 2 рааз в час и лог для ручной проверки
+10,30 * * * *   /bin/sh -lc &amp;quot;cd /home/jerry/cloud/mirror &amp;amp;&amp;amp; syncerman sync 2&amp;gt;&amp;amp;1 | tee ./lastrun.log&amp;quot;&lt;/pre&gt;
+  &lt;p id=&quot;bTiU&quot;&gt;Конфигурация зеркалирует локальные папки во все облака (настроенные в &lt;code&gt;rclone&lt;/code&gt;) одновременно, а затем синхронизирует облака между собой. Если одно облако отвалится — данные остаются в остальных. Если &lt;code&gt;rclone&lt;/code&gt; выдаст &lt;code&gt;first-run&lt;/code&gt; ошибку — &lt;code&gt;Syncerman&lt;/code&gt; сам всё починит. &lt;/p&gt;
+  &lt;h3 id=&quot;ONVK&quot;&gt;Вместо вывода&lt;/h3&gt;
+  &lt;p id=&quot;0EVJ&quot;&gt;Появление ИИ-ассистентов снизило порог входа для написания таких инструментов. Раньше мне было лень писать то, что и так работает с помощью пары строк на bash. А сейчас это делаю не я :) — разбор выхлопов &lt;code&gt;rclone&lt;/code&gt;, обработка edge cases и тестирование делаются очень легко. Я могу заняться решением проблем (архитектурой и требованиями), а рутина &amp;quot;делается сама&amp;quot;. &lt;/p&gt;
+  &lt;hr /&gt;
+  &lt;p id=&quot;uKqc&quot;&gt;Второй фетиш это ссылочки:&lt;/p&gt;
+  &lt;ul id=&quot;Bf8d&quot;&gt;
+    &lt;li id=&quot;bQjX&quot;&gt;&lt;a href=&quot;https://rclone.org/bisync/&quot; target=&quot;_blank&quot;&gt;rclone bisync&lt;/a&gt; - это база&lt;/li&gt;
+    &lt;li id=&quot;phUm&quot;&gt;&lt;a href=&quot;https://github.com/bcpierce00/unison&quot; target=&quot;_blank&quot;&gt;unison&lt;/a&gt; - еще одна классная штука по теме синхронизации, она прочно заняла место в моём сердце, но об это в другой раз&lt;/li&gt;
+  &lt;/ul&gt;
+
+</content:encoded>
+      <dc:creator>jerry_ru</dc:creator>
+      <dc:date>2026-07-21T15:46:22+00:00</dc:date>
+    </item>
+    <item>
+      <title>Linux -&gt; Wine -&gt; DxWnd -&gt; Capitalism 2</title>
+      <link>https://teletype.in/@jerry_ru/ZtDQsnXWPM5?utm_source=teletype&amp;utm_medium=feed_rss&amp;utm_campaign=jerry_ru</link>
+      <description>&lt;img src=&quot;https://img3.teletype.in/files/66/f8/66f84541-472d-428d-8971-72742d1c7b8b.png&quot;&gt;&lt;/img&gt;Захотелось поиграть в шикарную старую игрулину моего детства Capitalism 2. Захотеть то я захотел, а вот чтоб её запустить пришлось вспомнить свои старые навыки - ведь я Core/Kernel Linux Developer (хоть и в прошлом). Получилось инетресно и позновательно - рекомендую для ознакомления.</description>
+      <pubDate>Mon, 20 Jan 2025 20:09:22 +0000</pubDate>
+      <guid isPermaLink="true">https://teletype.in/@jerry_ru/ZtDQsnXWPM5</guid>
+      <content:encoded>
+  &lt;p id=&quot;mxO8&quot;&gt;Захотелось поиграть в шикарную старую игрулину моего детства &lt;a href=&quot;https://en.wikipedia.org/wiki/Capitalism_II&quot; target=&quot;_blank&quot;&gt;Capitalism 2&lt;/a&gt;. Захотеть то я захотел, а вот чтоб её запустить пришлось вспомнить свои старые навыки - ведь я Core/Kernel Linux Developer (хоть и в прошлом). Получилось инетресно и позновательно - рекомендую для ознакомления.&lt;/p&gt;
+  &lt;h2 id=&quot;ATun&quot;&gt;Шаг первый - установка&lt;/h2&gt;
+  &lt;p id=&quot;uD2Z&quot;&gt;Игра очень крутая - используется в универах для обучения экономике, однако выпущена в 2001 под Windows и это большая проблема.&lt;/p&gt;
+  &lt;p id=&quot;VZvg&quot;&gt;Находим пыльный диск или качаем с торрентов, ставим себе wine и устанавливаем игру. Ей потребуются зависимости, которые проще всего поставить с помощью &lt;a href=&quot;https://gitlab.winehq.org/wine/wine/-/wikis/Winetricks&quot; target=&quot;_blank&quot;&gt;winetricks&lt;/a&gt; - они очень помогают. Зависимости:&lt;/p&gt;
+  &lt;ul id=&quot;BnLK&quot;&gt;
+    &lt;li id=&quot;l7kR&quot;&gt;mfc42.dll&lt;/li&gt;
+    &lt;li id=&quot;bN40&quot;&gt;шрифты (я ставлю все)&lt;/li&gt;
+    &lt;li id=&quot;4PlB&quot;&gt;DirectPlay (без этого сетевая игра по локалочке с друганом не заработает)&lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;p id=&quot;6SYg&quot;&gt;Игра достаточно сложная и я предпочитаю играть в неё с хорошей локализацией, для этого мало поставить русскую версию, надо еще накатить 2 (два) патча с исправлением локализации - ищите их на торрентах.&lt;/p&gt;
+  &lt;p id=&quot;TYcJ&quot;&gt;Для запуска надо будет задать локаль:&lt;/p&gt;
+  &lt;pre id=&quot;GAD4&quot; data-lang=&quot;shell&quot;&gt;LC_ALL=ru_RU.UTF-8 LANG=ru_RU.UTF-8 wine cap2.exe&lt;/pre&gt;
+  &lt;h3 id=&quot;Anqm&quot;&gt;Эмуляция CDROM&lt;/h3&gt;
+  &lt;p id=&quot;eZZk&quot;&gt;Всё запустится, но не будет работать одиночная игра. Дело в том что если у вас не похаченная версия, то ей нeжен будет CDROM. Его эмуляция делается через &lt;code&gt;winecfg&lt;/code&gt; - выбираем Диски, указывам путь к файлам инсталятора, тип ставим CDROM:&lt;/p&gt;
+  &lt;figure id=&quot;xvwx&quot; class=&quot;m_original&quot;&gt;
+    &lt;img src=&quot;https://img2.teletype.in/files/57/5d/575dc7fe-a098-452e-81c8-731c41152f94.png&quot; width=&quot;542&quot; /&gt;
+  &lt;/figure&gt;
+  &lt;p id=&quot;d6Dj&quot;&gt;Запускаем еще раз и оно работает! На первый взгляд. Но если запустить саму игру то окажется что у неё не перерисовывается экран :( &lt;/p&gt;
+  &lt;p id=&quot;gilF&quot;&gt;Это ввергло меня в уныние... Я много и долго тыкал в настройки wine, режимы совместимости, поставил всякие древние версии DirectX и пр. и ничего. Но не зря же я разработчик с 20ти летним стажем?!? Дай, думаю, запущу в оконном режиме. Таких настроек в игре нет, но это не может меня остановить - я перлопатил все файлы игры в поисках конфигов, но не нашел. &lt;/p&gt;
+  &lt;p id=&quot;PKte&quot;&gt;После этого я пошел гуглить как заставить игру под виндой работать в оконном режиме и нашел! &lt;/p&gt;
+  &lt;h2 id=&quot;doNY&quot;&gt;Шаг второй - DxWnd&lt;/h2&gt;
+  &lt;section style=&quot;background-color:hsl(hsl(0, 0%, var(--autocolor-background-lightness, 95%)), 85%, 85%);&quot;&gt;
+    &lt;p id=&quot;MOaO&quot;&gt;&lt;strong&gt;DxWnd&lt;/strong&gt;&lt;br /&gt;Window hooker to run fullscreen programs in window and much more...&lt;/p&gt;
+    &lt;p id=&quot;mEpW&quot;&gt;Windows hooker - intercepts system calls to make Win32 programs run in a window, to enhance application compatibility, to enhance video modes, to stretch timing and emulate CD disk data and audio tracks. It is typically very useful to run old Windows games.&lt;/p&gt;
+  &lt;/section&gt;
+  &lt;p id=&quot;gLH2&quot;&gt;Это такая дич которая перехватывает системные вызовы и вызовы к библиотеке DirectX и позволяет надругиваться над ними. &lt;/p&gt;
+  &lt;p id=&quot;btun&quot;&gt;Ставим эту волшебную прогу также под wine, запускам и настраиваем запуск Capitalism 2. Мне подошло &lt;code&gt;1440x900 Desktop center&lt;/code&gt;, но вы можете указать там что хотите.&lt;/p&gt;
+  &lt;figure id=&quot;fyFG&quot; class=&quot;m_original&quot;&gt;
+    &lt;img src=&quot;https://img3.teletype.in/files/a9/62/a962f09d-ea70-41e0-94f7-9aa7c80208c6.png&quot; width=&quot;531&quot; /&gt;
+  &lt;/figure&gt;
+  &lt;h2 id=&quot;PTlp&quot;&gt;Шаг третий - пора играть!&lt;/h2&gt;
+  &lt;p id=&quot;Xsy1&quot;&gt;И вот, наконец, после прочтения тонны логов и выхлопов из wine, плясок с версиями библиотек, шрифтами, локалями и DirectX, можно наконец.... Лечь спать. Играть буду в другой день :)&lt;/p&gt;
+  &lt;figure id=&quot;52Ua&quot; class=&quot;m_original&quot;&gt;
+    &lt;img src=&quot;https://img3.teletype.in/files/66/f8/66f84541-472d-428d-8971-72742d1c7b8b.png&quot; width=&quot;1572&quot; /&gt;
+  &lt;/figure&gt;
+  &lt;figure id=&quot;yqXD&quot; class=&quot;m_column&quot;&gt;
+    &lt;iframe src=&quot;data:text/html;charset=utf-8, &lt;head&gt;&lt;base target=&amp;#x27;_blank&amp;#x27; /&gt;&lt;/head&gt; &lt;body&gt;&lt;script src=&amp;#x27;https://static.elfsight.com/platform/platform.js&amp;#x27; async&gt;&lt;/script&gt; &lt;div class=&amp;#x27;elfsight-app-1fd8a750-8313-41db-a2e7-e8f396a33bc1&amp;#x27; data-elfsight-app-lazy&gt;&lt;/div&gt; &lt;/body&gt;&quot;&gt;&lt;/iframe&gt;
+    &lt;figcaption&gt;Мои ссылочки&lt;/figcaption&gt;
+  &lt;/figure&gt;
+
+</content:encoded>
+      <dc:creator>jerry_ru</dc:creator>
+      <dc:date>2025-01-20T20:09:22+00:00</dc:date>
+    </item>
+    <dc:date>2026-07-27T20:58:12+00:00</dc:date>
+  </channel>
+</rss>

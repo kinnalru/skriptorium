@@ -1,0 +1,10 @@
+image: ruby:3.2
+
+before_script:
+  - bundle install
+
+skiptorium:
+  script:
+    - ruby bin/skiptorium config.yml
+  only:
+    - schedules

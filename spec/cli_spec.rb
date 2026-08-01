@@ -1,0 +1,41 @@
+RSpec.describe 'SkiptoriumCLI' do
+  it 'shows help' do
+    output = `bundle exec ruby bin/skiptorium help`
+    expect(output).to include('sync')
+    expect(output).to include('validate')
+    expect(output).to include('version')
+    expect(output).to include('--config')
+    expect(output).to include('--dry-run')
+  end
+
+  it 'shows version' do
+    output = `bundle exec ruby bin/skiptorium version`
+    expect(output).to include('Skiptorium 0.1.0')
+  end
+
+  it 'validates a correct config' do
+    File.write('/tmp/valid_config.yml', <<~YAML)
+      source:
+        type: rss
+        url: http://example.com/rss
+      destinations: []
+    YAML
+
+    output = `bundle exec ruby bin/skiptorium validate --config /tmp/valid_config.yml 2>&1`
+    expect(output).to include('Configuration is valid')
+  ensure
+    File.delete('/tmp/valid_config.yml') if File.exist?('/tmp/valid_config.yml')
+  end
+
+  it 'fails validate with missing config' do
+    output = `bundle exec ruby bin/skiptorium validate --config /tmp/nonexistent.yml 2>&1`
+    expect(output).to include('Config file not found')
+    expect($?.exitstatus).not_to eq(0)
+  end
+
+  it 'rejects unknown command' do
+    output = `bundle exec ruby bin/skiptorium foobar 2>&1`
+    expect(output).to include('Unknown command')
+    expect($?.exitstatus).to eq(1)
+  end
+end
