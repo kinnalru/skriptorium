@@ -1,12 +1,12 @@
 # OVERALL
 
-Comprehensive project description, architecture, and CLI reference for `Skiptorium`.
+Comprehensive project description, architecture, and CLI reference for `Skriptorium`.
 
 ---
 
 ## Overview
 
-`Skiptorium` is a personal Ruby CLI utility that automates cross-platform article publishing. It fetches new articles from a single source and publishes them to multiple destinations, tracking published state across platforms without persistent storage.
+`Skriptorium` is a personal Ruby CLI utility that automates cross-platform article publishing. It fetches new articles from a single source and publishes them to multiple destinations, tracking published state across platforms without persistent storage.
 
 ---
 
@@ -25,13 +25,13 @@ Comprehensive project description, architecture, and CLI reference for `Skiptori
 ### Package Structure
 
 ```
-skiptorium/
+skriptorium/
 ├── bin/
-│   ├── skiptorium          # Main CLI entry point
+│   ├── skriptorium          # Main CLI entry point
 │   └── google.rb           # OAuth helper for Blogger
 ├── lib/
-│   ├── skiptorium.rb       # Main module, runner logic
-│   ├── skiptorium/
+│   ├── skriptorium.rb       # Main module, runner logic
+│   ├── skriptorium/
 │   │   ├── article.rb          # Article model
 │   │   ├── base_source.rb      # Base class for sources
 │   │   ├── base_destination.rb # Base class for destinations
@@ -62,7 +62,7 @@ skiptorium/
 ├── AGENTS.md
 ├── LICENSE
 ├── Makefile
-└── skiptorium.gemspec
+└── skriptorium.gemspec
 ```
 
 ---
@@ -85,22 +85,22 @@ skiptorium/
 
 | Command    | Usage                           | Description                                      |
 | ---------- | ------------------------------- | ------------------------------------------------ |
-| `sync`     | `skiptorium sync [options]`     | Synchronize articles from source to destinations |
-| `validate` | `skiptorium validate [options]` | Validate configuration file                      |
-| `version`  | `skiptorium version`            | Print version string                             |
-| `help`     | `skiptorium help`               | Print usage help                                 |
+| `sync`     | `skriptorium sync [options]`     | Synchronize articles from source to destinations |
+| `validate` | `skriptorium validate [options]` | Validate configuration file                      |
+| `version`  | `skriptorium version`            | Print version string                             |
+| `help`     | `skriptorium help`               | Print usage help                                 |
 
 ### Examples
 
 ```bash
 # Standard sync
-skiptorium sync --config config.yml
+skriptorium sync --config config.yml
 
 # Dry-run preview
-skiptorium sync --config config.yml --dry-run --verbose
+skriptorium sync --config config.yml --dry-run --verbose
 
 # Validate config
-skiptorium validate --config ./my-config.yml
+skriptorium validate --config ./my-config.yml
 ```
 
 ---
@@ -119,6 +119,6 @@ skiptorium validate --config ./my-config.yml
 - **Empty destinations list** — exits successfully after fetching articles
 - **All articles already published** — no action taken, exits 0
 - **Missing config file** — prints error and exits 1
-- **Unknown source type** — raises `Skiptorium::Error`
+- **Unknown source type** — raises `Skriptorium::Error`
 - **Unknown destination type** — silently skipped (returns `nil`)
 - **Playwright not installed** — `hashnode` destination will fail at runtime; gem builds without it

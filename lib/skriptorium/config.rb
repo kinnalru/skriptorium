@@ -1,4 +1,4 @@
-module Skiptorium
+module Skriptorium
   class Config
     attr_reader :source, :destinations
 

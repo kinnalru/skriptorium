@@ -1,4 +1,4 @@
-RSpec.describe Skiptorium::DevTo::Source do
+RSpec.describe Skriptorium::DevTo::Source do
   let(:me_fixture) { JSON.parse(File.read('test/fixtures/dev_to_me_articles.json')) }
   let(:article_1) { JSON.parse(File.read('test/fixtures/dev_to_me_article_1.json')) }
   let(:article_2) { JSON.parse(File.read('test/fixtures/dev_to_me_article_2.json')) }

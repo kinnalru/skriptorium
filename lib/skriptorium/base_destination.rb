@@ -3,7 +3,7 @@ require 'active_support/notifications'
 require 'active_support/cache'
 require 'active_support/cache/memory_store'
 
-module Skiptorium
+module Skriptorium
   class BaseDestination
     attr_reader :config, :cache
 

@@ -1,6 +1,6 @@
 require 'faraday'
 
-module Skiptorium
+module Skriptorium
   module Blogger
     class Destination < BaseDestination
       API_BASE = 'https://www.googleapis.com/blogger/v3'

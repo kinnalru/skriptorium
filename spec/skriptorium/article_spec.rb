@@ -1,4 +1,4 @@
-RSpec.describe Skiptorium::Article do
+RSpec.describe Skriptorium::Article do
   it 'creates an article with all attributes' do
     article = described_class.new(
       id: '123',

@@ -1,7 +1,7 @@
 require 'faraday'
 require 'base64'
 
-module Skiptorium
+module Skriptorium
   module GitHubPages
     class Destination < BaseDestination
       def initialize(config)

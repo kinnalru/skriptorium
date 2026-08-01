@@ -6,20 +6,20 @@ require 'json'
 require 'base64'
 require 'rss'
 
-require_relative 'skiptorium/version'
-require_relative 'skiptorium/config'
-require_relative 'skiptorium/article'
-require_relative 'skiptorium/base_source'
-require_relative 'skiptorium/base_destination'
-require_relative 'skiptorium/dev_to/source'
-require_relative 'skiptorium/dev_to/destination'
-require_relative 'skiptorium/rss/source'
-require_relative 'skiptorium/github_pages/destination'
-require_relative 'skiptorium/blogger/destination'
-require_relative 'skiptorium/local/destination'
-require_relative 'skiptorium/hashnode/destination'
+require_relative 'skriptorium/version'
+require_relative 'skriptorium/config'
+require_relative 'skriptorium/article'
+require_relative 'skriptorium/base_source'
+require_relative 'skriptorium/base_destination'
+require_relative 'skriptorium/dev_to/source'
+require_relative 'skriptorium/dev_to/destination'
+require_relative 'skriptorium/rss/source'
+require_relative 'skriptorium/github_pages/destination'
+require_relative 'skriptorium/blogger/destination'
+require_relative 'skriptorium/local/destination'
+require_relative 'skriptorium/hashnode/destination'
 
-module Skiptorium
+module Skriptorium
   class Error < StandardError; end
 
   def self.run(config_path, dry_run: false, verbose: false)

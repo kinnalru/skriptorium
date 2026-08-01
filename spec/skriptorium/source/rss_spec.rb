@@ -1,4 +1,4 @@
-RSpec.describe Skiptorium::RSS::Source do
+RSpec.describe Skriptorium::RSS::Source do
   let(:fixture_path) { 'test/fixtures/rss_teletype.xml' }
   let(:rss_xml) { File.read(fixture_path) }
   let(:source) { described_class.new('url' => 'https://teletype.in/rss/jerry_ru', 'limit' => 2) }

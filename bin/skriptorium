@@ -1,9 +1,9 @@
 #!/usr/bin/env ruby
 
 require 'optparse'
-require 'skiptorium'
+require 'skriptorium'
 
-class SkiptoriumCLI
+class SkriptoriumCLI
 
   def self.run(args)
     command = args.shift || 'sync'
@@ -14,7 +14,7 @@ class SkiptoriumCLI
     when 'validate', 'v'
       run_validate(args)
     when 'version'
-      puts "Skiptorium #{Skiptorium::VERSION}"
+      puts "Skriptorium #{Skriptorium::VERSION}"
     when 'help', '-h', '--help'
       print_help
     else
@@ -22,7 +22,7 @@ class SkiptoriumCLI
       print_help
       exit 1
     end
-  rescue Skiptorium::Error => e
+  rescue Skriptorium::Error => e
     $stderr.puts "Error: #{e.message}"
     exit 1
   end
@@ -31,7 +31,7 @@ class SkiptoriumCLI
     options = { config: 'config.yml', dry_run: false, verbose: false }
 
     OptionParser.new do |opts|
-      opts.banner = "Usage: skiptorium sync [options]"
+      opts.banner = "Usage: skriptorium sync [options]"
       opts.separator ""
       opts.separator "Options:"
 
@@ -58,14 +58,14 @@ class SkiptoriumCLI
       exit 1
     end
 
-    Skiptorium.run(options[:config], dry_run: options[:dry_run], verbose: options[:verbose])
+    Skriptorium.run(options[:config], dry_run: options[:dry_run], verbose: options[:verbose])
   end
 
   def self.run_validate(args)
     options = { config: 'config.yml' }
 
     OptionParser.new do |opts|
-      opts.banner = "Usage: skiptorium validate [options]"
+      opts.banner = "Usage: skriptorium validate [options]"
       opts.separator ""
       opts.separator "Options:"
 
@@ -84,7 +84,7 @@ class SkiptoriumCLI
       exit 1
     end
 
-    config = Skiptorium::Config.load(options[:config])
+    config = Skriptorium::Config.load(options[:config])
     puts "Configuration is valid."
     puts "Source: #{config.source['type']}"
     puts "Destinations: #{config.destinations.map { |d| d['type'] }.join(', ')}"
@@ -95,9 +95,9 @@ class SkiptoriumCLI
 
   def self.print_help
     puts <<~HELP
-      Skiptorium #{Skiptorium::VERSION}
+      Skriptorium #{Skriptorium::VERSION}
 
-      Usage: skiptorium COMMAND [options]
+      Usage: skriptorium COMMAND [options]
 
       Commands:
         sync       Synchronize latest articles from source to destinations
@@ -114,4 +114,4 @@ class SkiptoriumCLI
   end
 end
 
-SkiptoriumCLI.run(ARGV)
+SkriptoriumCLI.run(ARGV)

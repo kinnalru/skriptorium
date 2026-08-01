@@ -1,4 +1,4 @@
-RSpec.describe Skiptorium::Blogger::Destination do
+RSpec.describe Skriptorium::Blogger::Destination do
   let(:config) do
     {
       'blog_id' => '123456789',
@@ -11,7 +11,7 @@ RSpec.describe Skiptorium::Blogger::Destination do
   let(:destination) { described_class.new(config) }
 
   let(:article) do
-    Skiptorium::Article.new(
+    Skriptorium::Article.new(
       id: '999',
       title: 'Test Article',
       content: '# Hello World\n\nThis is a test.',

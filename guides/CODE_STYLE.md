@@ -1,6 +1,6 @@
 # Code Style Guidelines For Ruby
 
-> Standard Ruby code style conventions for `Skiptorium` and all Ruby projects in this organization.
+> Standard Ruby code style conventions for `Skriptorium` and all Ruby projects in this organization.
 
 ## General Principles
 

@@ -1,4 +1,4 @@
-module Skiptorium
+module Skriptorium
   class BaseSource
     attr_reader :config, :limit
 

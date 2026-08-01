@@ -1,7 +1,7 @@
 require 'webmock/rspec'
 WebMock.disable_net_connect!(allow_localhost: true)
 
-require_relative '../lib/skiptorium'
+require_relative '../lib/skriptorium'
 
 RSpec.configure do |config|
   config.expect_with :rspec do |expectations|

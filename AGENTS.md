@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidelines for autonomous coding agents working on `Skiptorium`.
+Guidelines for autonomous coding agents working on `Skriptorium`.
 
 > Personal CLI tool for automatic article publishing across multiple platforms.
 
@@ -43,7 +43,7 @@ Guidelines for autonomous coding agents working on `Skiptorium`.
 - **HTTP Client:** Faraday
 - **Markdown Processing:** Redcarpet, ReverseMarkdown, FrontMatterParser
 - **Build / Task Runner:** Makefile
-- **Version:** `lib/skiptorium/version.rb`
+- **Version:** `lib/skriptorium/version.rb`
 - **Config Format:** YAML с интерполяцией `${ENV}`
 
 ---
@@ -80,7 +80,7 @@ rubocop -a lib/ bin/ spec/
 
 | Target   | Description                              |
 | -------- | ---------------------------------------- |
-| `build`  | Build the gem (`gem build skiptorium.gemspec`) |
+| `build`  | Build the gem (`gem build skriptorium.gemspec`) |
 | `test`   | Run RSpec test suite                     |
 | `lint`   | Run rubocop linter                       |
 | `fmt`    | Auto-format code with rubocop -a         |

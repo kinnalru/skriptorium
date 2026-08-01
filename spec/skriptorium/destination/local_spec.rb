@@ -1,12 +1,12 @@
 require 'tmpdir'
 
-RSpec.describe Skiptorium::Local::Destination do
+RSpec.describe Skriptorium::Local::Destination do
   let(:tmp_dir) { Dir.mktmpdir }
   let(:config) { { 'path' => tmp_dir } }
   let(:destination) { described_class.new(config) }
 
   let(:article) do
-    Skiptorium::Article.new(
+    Skriptorium::Article.new(
       id: '999',
       title: 'Test Article',
       content: "# Hello World\n\nThis is a test.",

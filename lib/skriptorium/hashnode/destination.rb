@@ -5,7 +5,7 @@ rescue LoadError
 end
 require 'faraday'
 
-module Skiptorium
+module Skriptorium
   module Hashnode
     class Destination < BaseDestination
       HASHNODE_DRAFTS_URL = 'https://hashnode.com/drafts'.freeze

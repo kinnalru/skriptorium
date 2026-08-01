@@ -1,7 +1,7 @@
 require 'faraday'
 require 'reverse_markdown'
 
-module Skiptorium
+module Skriptorium
   module RSS
     class Source < BaseSource
       def initialize(config)

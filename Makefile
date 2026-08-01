@@ -2,8 +2,8 @@
 
 .PHONY: build test lint fmt clean all install
 
-GEMSPEC := skiptorium.gemspec
-BINARY  := skiptorium
+GEMSPEC := skriptorium.gemspec
+BINARY  := skriptorium
 BUNDLER := bundle
 
 # Default target

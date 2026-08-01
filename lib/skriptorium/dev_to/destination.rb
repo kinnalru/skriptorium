@@ -1,6 +1,6 @@
 require 'faraday'
 
-module Skiptorium
+module Skriptorium
   module DevTo
     class Destination < BaseDestination
       def initialize(config)

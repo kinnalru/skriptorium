@@ -1,9 +1,9 @@
-RSpec.describe Skiptorium::DevTo::Destination do
+RSpec.describe Skriptorium::DevTo::Destination do
   let(:config) { { 'api_key' => 'devkey123' } }
   let(:destination) { described_class.new(config) }
 
   let(:article) do
-    Skiptorium::Article.new(
+    Skriptorium::Article.new(
       id: '999',
       title: 'Test Article',
       content: '# Hello',

@@ -1,4 +1,4 @@
-RSpec.describe Skiptorium::Config do
+RSpec.describe Skriptorium::Config do
   describe '.load' do
     it 'substitutes environment variables' do
       File.write('/tmp/test_config.yml', <<~YAML)

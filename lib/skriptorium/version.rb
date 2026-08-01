@@ -1,3 +1,3 @@
-module Skiptorium
+module Skriptorium
   VERSION = '0.1.1'
 end

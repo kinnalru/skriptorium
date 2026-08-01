@@ -2,7 +2,7 @@ require 'active_support/core_ext/hash'
 require 'redcarpet'
 require 'russian'
 
-module Skiptorium
+module Skriptorium
   class Article
     attr_reader :id, :title, :content, :tags, :canonical_url, :published_at, :cover_image, :slug
 
