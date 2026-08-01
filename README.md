@@ -4,11 +4,15 @@
 
 <div align="center">
 
+[![AI-Assisted](https://img.shields.io/badge/AI-Assisted-10b981?style=flat-square&logo=robotframework&logoColor=white)](./AGENTS.md)
+[![OpenCode](https://img.shields.io/badge/Built_with-OpenCode-6366f1?style=flat-square&logo=opencode&logoColor=white)](https://opencode.ai)
+[![Primary](https://img.shields.io/badge/primary-Gitlab-fc6d26?style=flat-square&logo=git&logoColor=white)](https://gitlab.com/kinnalru/skiptorium)
+
 [![Gem Version](https://img.shields.io/gem/v/skiptorium?style=flat-square&logo=ruby&logoColor=white)](https://rubygems.org/gems/skiptorium)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square&logo=open-source-initiative&logoColor=white)](LICENSE)
-[![Commits](https://img.shields.io/github/last-commit/kinnalru/skiptorium?style=flat-square&logo=git&logoColor=white)](https://github.com/kinnalru/skiptorium/commits/master)
-[![Ruby](https://img.shields.io/badge/ruby-3.0+-cc342d?style=flat-square&logo=ruby&logoColor=white)](https://www.ruby-lang.org)
-[![RSpec](https://img.shields.io/badge/tests-rspec-brightgreen?style=flat-square&logo=checkmarx&logoColor=white)](spec/)
+[![License](https://img.shields.io/gitlab/license/kinnalru/skiptorium?style=flat-square)](https://gitlab.com/kinnalru/skiptorium)
+[![Contributors](https://img.shields.io/gitlab/contributors/kinnalru/skiptorium?style=flat-square)](https://gitlab.com/kinnalru/skiptorium/-/graphs/master)
+[![Last Commit](https://img.shields.io/gitlab/last-commit/kinnalru/skiptorium?style=flat-square&logo=gitlab)](https://gitlab.com/kinnalru/skiptorium/-/commits/master)
+
 
 </div>
 
