@@ -58,7 +58,7 @@ module Skriptorium
       content.scan(/<img[^>]*>/i).each do |img_tag|
         src = extract_src(img_tag)
         next unless src && image_url?(src)
-        return src if image_large_enough?(src, html_tag: img_tag)
+        return src if image_large_enough?(src)
       end
 
       # 2. Markdown images
@@ -75,6 +75,7 @@ module Skriptorium
 
     def image_url?(url)
       return false if url.nil? || url.empty?
+
       ext = File.extname(url.split('?').first.split('#').first).downcase
       IMAGE_EXTENSIONS.include?(ext)
     end
@@ -83,30 +84,16 @@ module Skriptorium
       img_tag.match(/src=["']([^"']+)["']/i)&.[](1)
     end
 
-    def image_large_enough?(url, html_tag: nil)
-      if html_tag
-        width = extract_html_width(html_tag)
-        return true if width && width > MIN_IMAGE_WIDTH
-      end
-
+    def image_large_enough?(url)
       check_remote_width(url)
     rescue StandardError
       false
     end
 
-    def extract_html_width(html_tag)
-      if html_tag =~ /width=["']?(\d+)["']?/i
-        $1.to_i
-      elsif html_tag =~ /style=["'][^"']*width:\s*(\d+)px/i
-        $1.to_i
-      else
-        nil
-      end
-    end
-
     def check_remote_width(url)
       size = FastImage.size(url)
       return false unless size && size.is_a?(Array) && size.length >= 2
+
       size[0] > MIN_IMAGE_WIDTH
     rescue WebMock::NetConnectNotAllowedError, StandardError
       false
