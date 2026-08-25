@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 RSpec.describe Skriptorium::Config do
   describe '.load' do
     it 'substitutes environment variables' do
@@ -18,7 +20,7 @@ RSpec.describe Skriptorium::Config do
       expect(config.source['username']).to eq('test_user')
       expect(config.destinations.first['api_key']).to eq('secret123')
     ensure
-      File.delete('/tmp/test_config.yml') if File.exist?('/tmp/test_config.yml')
+      FileUtils.rm_f('/tmp/test_config.yml')
     end
 
     it 'raises when environment variable is missing' do
@@ -31,11 +33,11 @@ RSpec.describe Skriptorium::Config do
             api_key: ${MISSING_VAR}
       YAML
 
-      expect {
+      expect do
         described_class.load('/tmp/test_config2.yml')
-      }.to raise_error(RuntimeError, /Environment variable MISSING_VAR not set/)
+      end.to raise_error(RuntimeError, /Environment variable MISSING_VAR not set/)
     ensure
-      File.delete('/tmp/test_config2.yml') if File.exist?('/tmp/test_config2.yml')
+      FileUtils.rm_f('/tmp/test_config2.yml')
     end
   end
 end

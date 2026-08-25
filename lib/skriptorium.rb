@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'yaml'
 require 'date'
 require 'faraday'
@@ -21,7 +23,10 @@ require_relative 'skriptorium/blogger/destination'
 require_relative 'skriptorium/local/destination'
 require_relative 'skriptorium/hashnode/destination'
 
+# Main entry point: loads configuration, fetches articles from the source
+# and publishes them to every configured destination.
 module Skriptorium
+  # Base error class for all Skriptorium-specific errors.
   class Error < StandardError; end
 
   def self.run(config_path, dry_run: false, verbose: false)
@@ -43,12 +48,12 @@ module Skriptorium
       puts "[SCAN] #{destination.class.name}"
 
       to_publish = articles.take_while do |a|
-        if !destination.exists?(a)
-          puts "  [TAKE] Article '#{a.title}'"
-          true
-        else
+        if destination.exists?(a)
           puts "  [SKIP] Article '#{a.title}' already exists in #{destination.class.name}"
           false
+        else
+          puts "  [TAKE] Article '#{a.title}'"
+          true
         end
       end
 
@@ -79,8 +84,7 @@ module Skriptorium
     when 'github_pages' then GitHubPages::Destination.new(dest_config)
     when 'blogger' then Blogger::Destination.new(dest_config)
     when 'local' then Local::Destination.new(dest_config)
-    #else raise Error, "Unknown destination type: #{dest_config['type']}"
-    else nil
+      # else raise Error, "Unknown destination type: #{dest_config['type']}"
     end
   end
 end

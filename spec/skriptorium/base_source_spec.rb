@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 RSpec.describe Skriptorium::BaseSource do
   let(:source) { Class.new(described_class).new({}) }
 
@@ -15,7 +17,8 @@ RSpec.describe Skriptorium::BaseSource do
 
     it 'skips HTML img with width <= 100' do
       allow(FastImage).to receive(:size).with('https://example.com/small.jpg').and_return([50, 50])
-      content = 'Text <img src="https://example.com/small.jpg" width="50"> more <img src="https://example.com/big.jpg" width="200">'
+      content = 'Text <img src="https://example.com/small.jpg" width="50"> ' \
+                'more <img src="https://example.com/big.jpg" width="200">'
       expect(source.extract_cover_image(content)).to eq('https://example.com/big.jpg')
     end
 
@@ -26,7 +29,7 @@ RSpec.describe Skriptorium::BaseSource do
 
     it 'ignores non-image URLs' do
       allow(FastImage).to receive(:size).with('https://example.com/image.jpg').and_return([200, 100])
-      content = "[link](https://example.com/page.html) ![img](https://example.com/image.jpg)"
+      content = '[link](https://example.com/page.html) ![img](https://example.com/image.jpg)'
       expect(source.extract_cover_image(content)).to eq('https://example.com/image.jpg')
     end
 

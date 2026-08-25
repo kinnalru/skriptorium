@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 RSpec.describe Skriptorium::DevTo::Destination do
   let(:config) { { 'api_key' => 'devkey123' } }
   let(:destination) { described_class.new(config) }
@@ -7,7 +9,7 @@ RSpec.describe Skriptorium::DevTo::Destination do
       id: '999',
       title: 'Test Article',
       content: '# Hello',
-      tags: ['ruby', 'test'],
+      tags: %w[ruby test],
       canonical_url: 'https://example.com/test-article',
       published_at: DateTime.new(2023, 1, 1),
       slug: 'test-article'
@@ -24,7 +26,8 @@ RSpec.describe Skriptorium::DevTo::Destination do
           )
           .to_return(
             status: 200,
-            body: [{ 'canonical_url' => 'https://example.com/test-article', 'title' => 'Other', 'slug' => 'other' }].to_json,
+            body: [{ 'canonical_url' => 'https://example.com/test-article', 'title' => 'Other',
+                     'slug' => 'other' }].to_json,
             headers: { 'Content-Type' => 'application/json' }
           )
       end
@@ -63,7 +66,8 @@ RSpec.describe Skriptorium::DevTo::Destination do
         )
         .to_return(
           status: 200,
-          body: [{ 'canonical_url' => 'https://other.com', 'title' => 'Other', 'slug' => 'other', 'body_markdown' => 'other' }].to_json,
+          body: [{ 'canonical_url' => 'https://other.com', 'title' => 'Other', 'slug' => 'other',
+                   'body_markdown' => 'other' }].to_json,
           headers: { 'Content-Type' => 'application/json' }
         )
 

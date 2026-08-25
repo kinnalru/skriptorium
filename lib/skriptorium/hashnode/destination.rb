@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 begin
   require 'playwright'
 rescue LoadError
@@ -8,7 +10,7 @@ require 'faraday'
 module Skriptorium
   module Hashnode
     class Destination < BaseDestination
-      HASHNODE_DRAFTS_URL = 'https://hashnode.com/drafts'.freeze
+      HASHNODE_DRAFTS_URL = 'https://hashnode.com/drafts'
 
       def initialize(config)
         super
@@ -21,7 +23,8 @@ module Skriptorium
         url = article_url(article)
         puts 1111
         puts url
-        response = Faraday.head(url, nil, { 'User-Agent' => 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36' })
+        response = Faraday.head(url, nil,
+                                { 'User-Agent' => 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36' })
         puts response.body
         puts response.status
         puts 2222
@@ -60,7 +63,7 @@ module Skriptorium
         page.wait_for_load_state(state: 'networkidle')
 
         click_new(page)
-        page.wait_for_url(/\/draft\//, timeout: 15000)
+        page.wait_for_url(%r{/draft/}, timeout: 15_000)
         wait_for_editor(page)
 
         fill_title(page, article.title)
@@ -76,21 +79,21 @@ module Skriptorium
 
       def click_new(page)
         new_btn = page.locator('button:has-text("New")').first
-        new_btn.wait_for(state: 'visible', timeout: 10000)
+        new_btn.wait_for(state: 'visible', timeout: 10_000)
         new_btn.click
       rescue Playwright::TimeoutError
         raise 'Hashnode: Could not find "New" button on drafts page. Check if you are logged in.'
       end
 
       def wait_for_editor(page)
-        page.locator('textarea[placeholder="Article Title..."]').wait_for(state: 'visible', timeout: 15000)
+        page.locator('textarea[placeholder="Article Title..."]').wait_for(state: 'visible', timeout: 15_000)
       rescue Playwright::TimeoutError
         raise 'Hashnode: Editor did not load after clicking New. Check your connection.'
       end
 
       def fill_title(page, title)
         title_input = page.locator('textarea[placeholder="Article Title..."]').first
-        title_input.wait_for(state: 'visible', timeout: 10000)
+        title_input.wait_for(state: 'visible', timeout: 10_000)
         title_input.fill(title)
       rescue Playwright::TimeoutError
         raise 'Hashnode: Could not find title input field. Check if you are logged in and the editor loaded correctly.'
@@ -98,7 +101,7 @@ module Skriptorium
 
       def fill_content(page, content)
         editor = page.locator('textarea[placeholder="Start writing markdown..."]').first
-        editor.wait_for(state: 'visible', timeout: 10000)
+        editor.wait_for(state: 'visible', timeout: 10_000)
         editor.fill(content)
       rescue Playwright::TimeoutError
         raise 'Hashnode: Could not find content editor. Check if the studio page loaded correctly.'
@@ -107,7 +110,7 @@ module Skriptorium
       def click_publish(page)
         # Click toolbar Publish to open Draft settings panel
         toolbar_publish = page.locator('header button:has-text("Publish")').first
-        toolbar_publish.wait_for(state: 'visible', timeout: 10000)
+        toolbar_publish.wait_for(state: 'visible', timeout: 10_000)
         toolbar_publish.click
 
         page.wait_for_timeout(2000)
@@ -118,7 +121,7 @@ module Skriptorium
       def configure_discovery(page, article)
         # Click Discovery tab
         discovery_tab = page.locator('button:has-text("Discovery")').first
-        discovery_tab.wait_for(state: 'visible', timeout: 10000)
+        discovery_tab.wait_for(state: 'visible', timeout: 10_000)
         discovery_tab.click
         page.wait_for_timeout(1500)
 
@@ -130,7 +133,7 @@ module Skriptorium
 
         # Click final Publish in panel
         panel_publish = page.locator('button:has-text("Publish")').last
-        panel_publish.wait_for(state: 'visible', timeout: 10000)
+        panel_publish.wait_for(state: 'visible', timeout: 10_000)
         panel_publish.click
 
         # Wait for post-publish navigation

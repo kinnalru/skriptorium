@@ -1,9 +1,12 @@
+# frozen_string_literal: true
+
 require 'faraday'
 
 module Skriptorium
   module DevTo
+    # Fetches articles authored by a dev.to user (via API key or public username).
     class Source < BaseSource
-      BASE_URL = 'https://dev.to/api/'.freeze
+      BASE_URL = 'https://dev.to/api/'
       PAGE_SIZE = 20
 
       def initialize(config)
@@ -45,10 +48,10 @@ module Skriptorium
 
       private
 
-      def yield_articles(items, y)
+      def yield_articles(items, yielder)
         items.each do |item|
           article = build_article(item)
-          y << article if article
+          yielder << article if article
         end
       end
 

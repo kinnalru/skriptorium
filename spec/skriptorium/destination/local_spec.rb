@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'tmpdir'
 
 RSpec.describe Skriptorium::Local::Destination do
@@ -10,7 +12,7 @@ RSpec.describe Skriptorium::Local::Destination do
       id: '999',
       title: 'Test Article',
       content: "# Hello World\n\nThis is a test.",
-      tags: ['ruby', 'test'],
+      tags: %w[ruby test],
       canonical_url: 'https://example.com/test-article',
       published_at: DateTime.new(2023, 1, 1),
       slug: 'test-article'
@@ -121,7 +123,7 @@ RSpec.describe Skriptorium::Local::Destination do
       original = 'https://dev-to-uploads.s3.amazonaws.com/uploads/articles/s4xvgxity0fxelhw4pp5.jpeg'
       image_stub(original, content_type: 'image/jpeg')
 
-      publish_with("![cover](https://media2.dev.to/dynamic/image/width=1000,fit=cover/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Fs4xvgxity0fxelhw4pp5.jpeg)")
+      publish_with('![cover](https://media2.dev.to/dynamic/image/width=1000,fit=cover/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Fs4xvgxity0fxelhw4pp5.jpeg)')
 
       expect(File).to exist(File.join(tmp_dir, 'test_article', 's4xvgxity0fxelhw4pp5.jpeg'))
     end

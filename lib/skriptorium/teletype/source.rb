@@ -1,13 +1,17 @@
+# frozen_string_literal: true
+
 require 'faraday'
 require_relative 'html'
 
 module Skriptorium
   module Teletype
+    # Fetches articles from a teletype.media blog via its public API.
     class Source < BaseSource
-      BASE_URL = 'https://teletype.media'.freeze
+      BASE_URL = 'https://teletype.media'
       PAGE_SIZE = 10
 
-      USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36'.freeze
+      USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) ' \
+                   'Chrome/150.0.0.0 Safari/537.36'
 
       def initialize(config)
         super
@@ -57,18 +61,22 @@ module Skriptorium
       private
 
       def normalize_blog_url(url)
-        raise 'Teletype: `url` must be set to the full blog path, e.g. https://teletype.media/@jerry_ru' if url.nil? || url.strip.empty?
+        if url.nil? || url.strip.empty?
+          raise 'Teletype: `url` must be set to the full blog path, e.g. https://teletype.media/@jerry_ru'
+        end
 
         normalized = url.strip.sub(%r{/+\z}, '')
-        raise "Teletype: invalid blog url #{url.inspect}, expected https://teletype.media/@<uri>" unless normalized =~ %r{\Ahttps?://[^/]+/@[\w.-]+\z}i
+        unless normalized =~ %r{\Ahttps?://[^/]+/@[\w.-]+\z}i
+          raise "Teletype: invalid blog url #{url.inspect}, expected https://teletype.media/@<uri>"
+        end
 
         normalized
       end
 
-      def yield_articles(items, y)
+      def yield_articles(items, yielder)
         items.each do |item|
           article = build_article(item)
-          y << article if article
+          yielder << article if article
         end
       end
 

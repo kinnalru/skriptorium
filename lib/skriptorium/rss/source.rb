@@ -1,8 +1,11 @@
+# frozen_string_literal: true
+
 require 'faraday'
 require 'reverse_markdown'
 
 module Skriptorium
   module RSS
+    # Fetches articles from a generic RSS/Atom feed.
     class Source < BaseSource
       def initialize(config)
         super

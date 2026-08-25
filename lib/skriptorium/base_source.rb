@@ -1,7 +1,12 @@
+# frozen_string_literal: true
+
 require 'fastimage'
 require_relative 'image_urls'
 
 module Skriptorium
+  # Abstract base class for article sources.
+  # Subclasses must implement #fetch and #to_article logic;
+  # provides filtering, limiting and image enrichment.
   class BaseSource
     MIN_IMAGE_WIDTH = 100
 
@@ -69,7 +74,7 @@ module Skriptorium
 
     def check_remote_width(url)
       size = FastImage.size(url)
-      return false unless size && size.is_a?(Array) && size.length >= 2
+      return false unless size.is_a?(Array) && size.length >= 2
 
       size[0] > MIN_IMAGE_WIDTH
     rescue WebMock::NetConnectNotAllowedError, StandardError

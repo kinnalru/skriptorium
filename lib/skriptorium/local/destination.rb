@@ -1,11 +1,16 @@
+# frozen_string_literal: true
+
 require 'fileutils'
 require 'faraday'
 require_relative '../image_urls'
 
 module Skriptorium
   module Local
+    # Writes articles (HTML or Markdown) to a local directory,
+    # downloading and deduplicating referenced images.
     class Destination < BaseDestination
-      USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36'.freeze
+      USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) ' \
+                   'Chrome/150.0.0.0 Safari/537.36'
 
       CONTENT_TYPE_EXTENSIONS = {
         'image/jpeg' => '.jpg',
@@ -64,6 +69,7 @@ module Skriptorium
 
         urls.each do |url|
           next if download_image(url, dir, used_names, base_name: url == cover ? 'cover' : nil)
+
           url = url.to_s.sub('teletype.in', 'teletype.media')
           download_image(url, dir, used_names, base_name: url == cover ? 'cover' : nil)
         end

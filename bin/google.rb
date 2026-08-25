@@ -1,4 +1,5 @@
 #!/usr/bin/env ruby
+# frozen_string_literal: true
 
 require 'socket'
 require 'uri'
@@ -16,12 +17,12 @@ TOKEN_URL     = 'https://oauth2.googleapis.com/token'
 # access_type=offline  -> request refresh token
 # prompt=consent       -> force consent screen so refresh_token is always returned
 auth_params = {
-  'client_id'     => CLIENT_ID,
-  'redirect_uri'  => REDIRECT_URI,
-  'scope'         => SCOPE,
+  'client_id' => CLIENT_ID,
+  'redirect_uri' => REDIRECT_URI,
+  'scope' => SCOPE,
   'response_type' => 'code',
-  'access_type'   => 'offline',
-  'prompt'        => 'consent'
+  'access_type' => 'offline',
+  'prompt' => 'consent'
 }
 auth_uri = "#{AUTH_URL}?#{URI.encode_www_form(auth_params)}"
 
@@ -40,7 +41,6 @@ server = TCPServer.new(8085)
 
 client = server.accept
 request = client.gets
-
 
 puts request
 
@@ -69,16 +69,16 @@ unless code
   exit 1
 end
 
-puts "Authorization code received. Exchanging for tokens..."
+puts 'Authorization code received. Exchanging for tokens...'
 
 # Step 3: Exchange code for tokens
 response = Faraday.post(TOKEN_URL, {
-  'grant_type'    => 'authorization_code',
-  'code'          => code,
-  'redirect_uri'  => REDIRECT_URI,
-  'client_id'     => CLIENT_ID,
-  'client_secret' => CLIENT_SECRET
-})
+                          'grant_type' => 'authorization_code',
+                          'code' => code,
+                          'redirect_uri' => REDIRECT_URI,
+                          'client_id' => CLIENT_ID,
+                          'client_secret' => CLIENT_SECRET
+                        })
 
 unless response.success?
   puts "Token exchange failed: #{response.status} #{response.body}"

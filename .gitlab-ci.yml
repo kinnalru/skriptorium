@@ -1,6 +1,7 @@
 image: ruby:3.2
 
 before_script:
+  - bundle config set --local without 'development test'
   - bundle install
 
 skriptorium:

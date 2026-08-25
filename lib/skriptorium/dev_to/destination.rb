@@ -1,7 +1,10 @@
+# frozen_string_literal: true
+
 require 'faraday'
 
 module Skriptorium
   module DevTo
+    # Publishes articles to dev.to via the public Forem API.
     class Destination < BaseDestination
       def initialize(config)
         super

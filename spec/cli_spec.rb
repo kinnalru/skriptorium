@@ -1,3 +1,6 @@
+# frozen_string_literal: true
+
+require 'English'
 RSpec.describe 'SkriptoriumCLI' do
   it 'shows help' do
     output = `bundle exec ruby bin/skriptorium help`
@@ -24,18 +27,18 @@ RSpec.describe 'SkriptoriumCLI' do
     output = `bundle exec ruby bin/skriptorium validate --config /tmp/valid_config.yml 2>&1`
     expect(output).to include('Configuration is valid')
   ensure
-    File.delete('/tmp/valid_config.yml') if File.exist?('/tmp/valid_config.yml')
+    FileUtils.rm_f('/tmp/valid_config.yml')
   end
 
   it 'fails validate with missing config' do
     output = `bundle exec ruby bin/skriptorium validate --config /tmp/nonexistent.yml 2>&1`
     expect(output).to include('Config file not found')
-    expect($?.exitstatus).not_to eq(0)
+    expect($CHILD_STATUS.exitstatus).not_to eq(0)
   end
 
   it 'rejects unknown command' do
     output = `bundle exec ruby bin/skriptorium foobar 2>&1`
     expect(output).to include('Unknown command')
-    expect($?.exitstatus).to eq(1)
+    expect($CHILD_STATUS.exitstatus).to eq(1)
   end
 end

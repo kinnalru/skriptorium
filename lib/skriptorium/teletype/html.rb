@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Skriptorium
   module Teletype
     # Parses server-rendered Teletype article pages
@@ -6,24 +8,25 @@ module Skriptorium
       # Matches <meta> tags regardless of attribute order:
       #   <meta property="X" content="Y"> or <meta content="Y" property="X">
       def self.meta_rx(property)
-        %r{<meta[^>]*property="#{property}"[^>]*content="([^"]*)"[^>]*?>|<meta[^>]*content="([^"]*)"[^>]*property="#{property}"[^>]*?>}
+        /<meta[^>]*property="#{property}"[^>]*content="([^"]*)"[^>]*>|
+          <meta[^>]*content="([^"]*)"[^>]*property="#{property}"[^>]*>/x
       end
 
-      TITLE_RX = /<h1 class="article__header_title"[^>]*>(.*?)<\/h1>/m.freeze
-      OG_TITLE_RX = /property="og:title" content="([^"]*)"/.freeze
-      CONTENT_RX = /<article class="article__content[^"]*"[^>]*>(.*?)<\/article>/m.freeze
-      CANONICAL_RX = /<link rel="canonical" href="([^"]*)"/.freeze
+      TITLE_RX = %r{<h1 class="article__header_title"[^>]*>(.*?)</h1>}m
+      OG_TITLE_RX = /property="og:title" content="([^"]*)"/
+      CONTENT_RX = %r{<article class="article__content[^"]*"[^>]*>(.*?)</article>}m
+      CANONICAL_RX = /<link rel="canonical" href="([^"]*)"/
 
-      NOSCRIPT_IMG_RX = /<noscript>\s*<img([^>]*)>\s*<\/noscript>/i.freeze
-      SVG_RX = /<svg.*?<\/svg>/im.freeze
-      COMMENT_RX = /<!--.*?-->/m.freeze
-      ANCHOR_RX = /<a name="[^"]*"><\/a>/i.freeze
-      IFRAME_RX = /<iframe([^>]*)>(?:.*?)<\/iframe>/im.freeze
-      PRE_RX = /<pre([^>]*)>(.*?)<\/pre>/im.freeze
-      PRE_BLOCK_RX = %r{(<pre>.*?</pre>)}im.freeze
-      DATA_ATTR_RX = /\s(?:data-[a-z0-9-]+|itemprop|itemscope|itemtype|data-v-[a-z0-9]+)(?:="[^"]*")?/i.freeze
-      LOADER_RX = /<div class="loader"><div class="preloader[^"]*"[^>]*><\/div><\/div>/i.freeze
-      YOUTUBE_EMBED_RX = %r{https?://(?:www\.)?youtube(?:-nocookie)?\.com/embed/([^?&"']+)}.freeze
+      NOSCRIPT_IMG_RX = %r{<noscript>\s*<img([^>]*)>\s*</noscript>}i
+      SVG_RX = %r{<svg.*?</svg>}im
+      COMMENT_RX = /<!--.*?-->/m
+      ANCHOR_RX = %r{<a name="[^"]*"></a>}i
+      IFRAME_RX = %r{<iframe([^>]*)>(?:.*?)</iframe>}im
+      PRE_RX = %r{<pre([^>]*)>(.*?)</pre>}im
+      PRE_BLOCK_RX = %r{(<pre>.*?</pre>)}im
+      DATA_ATTR_RX = /\s(?:data-[a-z0-9-]+|itemprop|itemscope|itemtype|data-v-[a-z0-9]+)(?:="[^"]*")?/i
+      LOADER_RX = %r{<div class="loader"><div class="preloader[^"]*"[^>]*></div></div>}i
+      YOUTUBE_EMBED_RX = %r{https?://(?:www\.)?youtube(?:-nocookie)?\.com/embed/([^?&"']+)}
       SECTION_RX = meta_rx('article:section').freeze
       PUBLISHED_TIME_RX = meta_rx('article:published_time').freeze
       MODIFIED_TIME_RX = meta_rx('article:modified_time').freeze
@@ -127,8 +130,8 @@ module Skriptorium
       end
 
       # @return [String, nil] content attribute value for a meta tag
-      def meta_content(html, rx)
-        html =~ rx ? (Regexp.last_match(1) || Regexp.last_match(2)) : nil
+      def meta_content(html, regex)
+        html =~ regex ? (Regexp.last_match(1) || Regexp.last_match(2)) : nil
       end
     end
   end

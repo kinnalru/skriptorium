@@ -1,10 +1,11 @@
 #!/usr/bin/env ruby
+# frozen_string_literal: true
 
 require 'optparse'
 require 'skriptorium'
 
+# Command-line interface for Skriptorium (sync, validate, version, help).
 class SkriptoriumCLI
-
   def self.run(args)
     command = args.shift || 'sync'
 
@@ -18,12 +19,12 @@ class SkriptoriumCLI
     when 'help', '-h', '--help'
       print_help
     else
-      $stderr.puts "Unknown command: #{command}"
+      warn "Unknown command: #{command}"
       print_help
       exit 1
     end
   rescue Skriptorium::Error => e
-    $stderr.puts "Error: #{e.message}"
+    warn "Error: #{e.message}"
     exit 1
   end
 
@@ -31,30 +32,30 @@ class SkriptoriumCLI
     options = { config: 'config.yml', dry_run: false, verbose: false }
 
     OptionParser.new do |opts|
-      opts.banner = "Usage: skriptorium sync [options]"
-      opts.separator ""
-      opts.separator "Options:"
+      opts.banner = 'Usage: skriptorium sync [options]'
+      opts.separator ''
+      opts.separator 'Options:'
 
-      opts.on("-c", "--config PATH", "Path to configuration file (default: config.yml)") do |path|
+      opts.on('-c', '--config PATH', 'Path to configuration file (default: config.yml)') do |path|
         options[:config] = path
       end
 
-      opts.on("-n", "--dry-run", "Show what would be published without actually doing it") do
+      opts.on('-n', '--dry-run', 'Show what would be published without actually doing it') do
         options[:dry_run] = true
       end
 
-      opts.on("-v", "--verbose", "Enable verbose output") do
+      opts.on('-v', '--verbose', 'Enable verbose output') do
         options[:verbose] = true
       end
 
-      opts.on("-h", "--help", "Show this help") do
+      opts.on('-h', '--help', 'Show this help') do
         puts opts
         exit
       end
     end.parse!(args)
 
     unless File.exist?(options[:config])
-      $stderr.puts "Config file not found: #{options[:config]}"
+      warn "Config file not found: #{options[:config]}"
       exit 1
     end
 
@@ -65,31 +66,31 @@ class SkriptoriumCLI
     options = { config: 'config.yml' }
 
     OptionParser.new do |opts|
-      opts.banner = "Usage: skriptorium validate [options]"
-      opts.separator ""
-      opts.separator "Options:"
+      opts.banner = 'Usage: skriptorium validate [options]'
+      opts.separator ''
+      opts.separator 'Options:'
 
-      opts.on("-c", "--config PATH", "Path to configuration file (default: config.yml)") do |path|
+      opts.on('-c', '--config PATH', 'Path to configuration file (default: config.yml)') do |path|
         options[:config] = path
       end
 
-      opts.on("-h", "--help", "Show this help") do
+      opts.on('-h', '--help', 'Show this help') do
         puts opts
         exit
       end
     end.parse!(args)
 
     unless File.exist?(options[:config])
-      $stderr.puts "Config file not found: #{options[:config]}"
+      warn "Config file not found: #{options[:config]}"
       exit 1
     end
 
     config = Skriptorium::Config.load(options[:config])
-    puts "Configuration is valid."
+    puts 'Configuration is valid.'
     puts "Source: #{config.source['type']}"
     puts "Destinations: #{config.destinations.map { |d| d['type'] }.join(', ')}"
-  rescue => e
-    $stderr.puts "Invalid configuration: #{e.message}"
+  rescue StandardError => e
+    warn "Invalid configuration: #{e.message}"
     exit 1
   end
 

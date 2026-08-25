@@ -1,14 +1,18 @@
+# frozen_string_literal: true
+
 require 'active_support/core_ext/hash'
 require 'redcarpet'
 require 'russian'
 
 module Skriptorium
+  # A single article with normalized metadata (title, tags, slug, UTC timestamps)
+  # and content convertible between Markdown and HTML representations.
   class Article
     attr_reader :id, :title, :content, :tags, :canonical_url, :published_at, :slug
     attr_accessor :cover_image
 
-    FRONT_MATTER_RX = /---([\s\S]*?)---/.freeze
-    FRONT_MATTER_LINE_RX = /^(?<key>\w+)\s*:\s*(?<value>.*)/.freeze
+    FRONT_MATTER_RX = /---([\s\S]*?)---/
+    FRONT_MATTER_LINE_RX = /^(?<key>\w+)\s*:\s*(?<value>.*)/
 
     def initialize(attrs)
       @id = attrs[:id]
@@ -44,6 +48,7 @@ module Skriptorium
 
     def stable_slug
       sl = Russian.transliterate(@title)
+      # !! НЕ ТРОГАТЬ ЭТОТ regexp !!
       sl.downcase.strip.gsub(/[\W\-_]+/, '_').gsub(/_$/, '').gsub(/^_/, '')
     end
 
@@ -59,7 +64,7 @@ module Skriptorium
       html? ? @content : markdown_to_html(@content)
     end
 
-    def to_markdown(fm = {})
+    def to_markdown(front_matter_extra = {})
       c = if markdown?
             @content
           else
@@ -77,7 +82,7 @@ module Skriptorium
           published_at: published_at&.strftime('%Y-%m-%d %H:%M:%S %z'),
           date: published_at&.strftime('%Y-%m-%d %H:%M:%S %z')
         }.compact.with_indifferent_access
-      ).merge(fm.with_indifferent_access)
+      ).merge(front_matter_extra.with_indifferent_access)
 
       [
         header.to_hash.sort.to_h.to_yaml.strip,

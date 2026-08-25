@@ -1,7 +1,9 @@
+# frozen_string_literal: true
+
 RSpec.describe Skriptorium::DevTo::Source do
   let(:me_fixture) { JSON.parse(File.read('test/fixtures/dev_to_me_articles.json')) }
-  let(:article_1) { JSON.parse(File.read('test/fixtures/dev_to_me_article_1.json')) }
-  let(:article_2) { JSON.parse(File.read('test/fixtures/dev_to_me_article_2.json')) }
+  let(:article1) { JSON.parse(File.read('test/fixtures/dev_to_me_article_1.json')) }
+  let(:article2) { JSON.parse(File.read('test/fixtures/dev_to_me_article_2.json')) }
 
   describe '#fetch_latest with api_key (me endpoint)' do
     let(:source) { described_class.new('api_key' => 'testkey123', 'limit' => 2) }
@@ -27,11 +29,11 @@ RSpec.describe Skriptorium::DevTo::Source do
       stub_me_page(1, me_fixture.first(2))
       articles = source.fetch_latest
       expect(articles.length).to eq(2)
-      expect(articles[0].id).to eq(article_1['id'].to_s)
-      expect(articles[0].title).to eq(article_1['title'])
+      expect(articles[0].id).to eq(article1['id'].to_s)
+      expect(articles[0].title).to eq(article1['title'])
       expect(articles[0].content).to include('![](https://img3.teletype.in/files/a3/78/a378884e-5416-4669-b2fb-a001bce9d848.png)')
-      expect(articles[0].front_matter('title')).to eq(article_1['title'])
-      expect(articles[0].slug).to eq(article_1['slug'])
+      expect(articles[0].front_matter('title')).to eq(article1['title'])
+      expect(articles[0].slug).to eq(article1['slug'])
     end
 
     it 'paginates until short page' do
@@ -72,8 +74,8 @@ RSpec.describe Skriptorium::DevTo::Source do
 
     let(:list_items) do
       [
-        { 'id' => 4198697, 'title' => 'Syncerman', 'slug' => 'syncerman' },
-        { 'id' => 2275835, 'title' => 'DevSecOps', 'slug' => 'devsecops' }
+        { 'id' => 4_198_697, 'title' => 'Syncerman', 'slug' => 'syncerman' },
+        { 'id' => 2_275_835, 'title' => 'DevSecOps', 'slug' => 'devsecops' }
       ]
     end
 
@@ -85,36 +87,36 @@ RSpec.describe Skriptorium::DevTo::Source do
 
     def stub_article_detail(id, body = nil)
       stub_request(:get, "https://dev.to/api/articles/#{id}.json")
-        .to_return(status: 200, body: (body || article_1).to_json, headers: { 'Content-Type' => 'application/json' })
+        .to_return(status: 200, body: (body || article1).to_json, headers: { 'Content-Type' => 'application/json' })
     end
 
     before do
       allow(FastImage).to receive(:size).and_return([200, 100])
 
       stub_list_page(1, list_items)
-      stub_article_detail(4198697, article_1)
-      stub_article_detail(2275835, article_2)
+      stub_article_detail(4_198_697, article1)
+      stub_article_detail(2_275_835, article2)
     end
 
     it 'fetches public articles with body_markdown via individual requests' do
       articles = source.fetch_latest
       expect(articles.length).to eq(2)
-      expect(articles[0].title).to eq(article_1['title'])
+      expect(articles[0].title).to eq(article1['title'])
       expect(articles[0].content).to include('![](https://img3.teletype.in/files/a3/78/a378884e-5416-4669-b2fb-a001bce9d848.png)')
-      expect(articles[0].front_matter('title')).to eq(article_1['title'])
-      expect(articles[1].title).to eq(article_2['title'])
+      expect(articles[0].front_matter('title')).to eq(article1['title'])
+      expect(articles[1].title).to eq(article2['title'])
     end
 
     it 'fetches article details lazily up to limit' do
       items = [
-        { 'id' => 4198697, 'title' => 'A', 'slug' => 'a' },
-        { 'id' => 2275835, 'title' => 'B', 'slug' => 'b' },
+        { 'id' => 4_198_697, 'title' => 'A', 'slug' => 'a' },
+        { 'id' => 2_275_835, 'title' => 'B', 'slug' => 'b' },
         { 'id' => 1001, 'title' => 'C', 'slug' => 'c' },
         { 'id' => 1002, 'title' => 'D', 'slug' => 'd' }
       ]
       stub_list_page(1, items)
-      stub_article_detail(1001, article_1)
-      stub_article_detail(1002, article_2)
+      stub_article_detail(1001, article1)
+      stub_article_detail(1002, article2)
 
       articles = source.fetch_latest
 

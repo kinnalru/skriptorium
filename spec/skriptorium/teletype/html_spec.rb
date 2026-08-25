@@ -1,8 +1,12 @@
+# frozen_string_literal: true
+
 RSpec.describe Skriptorium::Teletype::Html do
-  FIXTURES_DIR = File.expand_path('../../../test/fixtures/teletype', __dir__)
+  def fixtures_dir
+    File.expand_path('../../../test/fixtures/teletype', __dir__)
+  end
 
   def example(name)
-    File.read(File.join(FIXTURES_DIR, name))
+    File.read(File.join(fixtures_dir, name))
   end
 
   describe '.title' do
@@ -56,7 +60,7 @@ RSpec.describe Skriptorium::Teletype::Html do
 
     it 'keeps line breaks inside code blocks' do
       content = described_class.content(example('8907723.html'))
-      code = content[/<pre>.*?<\/pre>/m]
+      code = content[%r{<pre>.*?</pre>}m]
       expect(code).to include("gem &quot;github-pages&quot;, group: :jekyll_plugins\n")
     end
 

@@ -1,15 +1,17 @@
+# frozen_string_literal: true
+
 module Skriptorium
   # Extracts image URLs from HTML / Markdown content
   # and resolves CDN thumbnails to full resolution originals.
   module ImageUrls
     IMAGE_EXTENSIONS = %w[.png .jpg .jpeg].freeze
 
-    IMG_TAG_RX = /<img[^>]*>/i.freeze
-    SRC_RX = /\ssrc=["']([^"']+)["']/i.freeze
-    SRCSET_RX = /\ssrcset=["']([^"']+)["']/i.freeze
-    WIDTH_RX = /\swidth=["'](\d+)["']/i.freeze
-    MARKDOWN_IMAGE_RX = /!\[.*?\]\((.+?)\)/.freeze
-    EMBEDDED_URL_RX = /\Ahttps?%3A%2F%2F/i.freeze
+    IMG_TAG_RX = /<img[^>]*>/i
+    SRC_RX = /\ssrc=["']([^"']+)["']/i
+    SRCSET_RX = /\ssrcset=["']([^"']+)["']/i
+    WIDTH_RX = /\swidth=["'](\d+)["']/i
+    MARKDOWN_IMAGE_RX = /!\[.*?\]\((.+?)\)/
+    EMBEDDED_URL_RX = /\Ahttps?%3A%2F%2F/i
 
     module_function
 
@@ -93,7 +95,7 @@ module Skriptorium
 
     def markdown_image_urls(content)
       content.scan(MARKDOWN_IMAGE_RX)
-             .map { |match| match.first.to_s.split(' ').first }
+             .map { |match| match.first.to_s.split.first }
              .reject { |url| url.nil? || url.empty? }
     end
 
@@ -109,9 +111,7 @@ module Skriptorium
     def srcset_descriptor_value(descriptor)
       return Float::INFINITY if descriptor.nil? || descriptor.empty?
 
-      if (match = descriptor.match(/(\d+(?:\.\d+)?)w\z/i))
-        match[1].to_f
-      elsif (match = descriptor.match(/(\d+(?:\.\d+)?)x\z/i))
+      if (match = descriptor.match(/(\d+(?:\.\d+)?)[wx]\z/i))
         match[1].to_f
       else
         0.0

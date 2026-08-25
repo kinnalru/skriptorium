@@ -1,7 +1,11 @@
+# frozen_string_literal: true
+
 require 'faraday'
 
 module Skriptorium
   module Blogger
+    # Publishes articles to a Blogger blog via the Blogger v3 API
+    # using OAuth2 client credentials and a refresh token.
     class Destination < BaseDestination
       API_BASE = 'https://www.googleapis.com/blogger/v3'
       TOKEN_URL = 'https://oauth2.googleapis.com/token'

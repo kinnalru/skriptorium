@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 RSpec.describe Skriptorium::Article do
   it 'creates an article with all attributes' do
     article = described_class.new(

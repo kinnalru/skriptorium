@@ -1,8 +1,12 @@
+# frozen_string_literal: true
+
 RSpec.describe Skriptorium::Teletype::Source do
-  FIXTURES_DIR = File.expand_path('../../../test/fixtures/teletype', __dir__)
+  def fixtures_dir
+    File.expand_path('../../../test/fixtures/teletype', __dir__)
+  end
 
   def example(name)
-    File.read(File.join(FIXTURES_DIR, name))
+    File.read(File.join(fixtures_dir, name))
   end
 
   let(:source) { described_class.new('url' => 'https://teletype.media/@jerry_ru') }
@@ -31,7 +35,7 @@ RSpec.describe Skriptorium::Teletype::Source do
   describe '.to_article' do
     let(:item) do
       {
-        'id' => 8907723,
+        'id' => 8_907_723,
         'uri' => 'x7lDs3PQUub',
         'title' => 'API title',
         'published_at' => '2026-08-02T12:22:16.573Z',
@@ -79,7 +83,8 @@ RSpec.describe Skriptorium::Teletype::Source do
 
     it 'falls back to built url when canonical link is missing' do
       item['uri'] = 'other_uri'
-      html = example('8907723.html').gsub('<link rel="canonical" href="https://teletype.media/@jerry_ru/x7lDs3PQUub">', '')
+      html = example('8907723.html').gsub('<link rel="canonical" href="https://teletype.media/@jerry_ru/x7lDs3PQUub">',
+                                          '')
       article = described_class.to_article(item, html, 'jerry_ru')
 
       expect(article.canonical_url).to eq('https://teletype.media/@jerry_ru/other_uri')
@@ -171,7 +176,7 @@ RSpec.describe Skriptorium::Teletype::Source do
       item = api_item(1, 'uri1')
       stub_api_page(0, [item])
       stub_request(:get, 'https://teletype.media/@jerry_ru/uri1')
-        .to_return(status: 200, body: File.binread(File.join(FIXTURES_DIR, '8907723.html')),
+        .to_return(status: 200, body: File.binread(File.join(fixtures_dir, '8907723.html')),
                    headers: { 'Content-Type' => 'text/html' })
 
       article = source.fetch.first

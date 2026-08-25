@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 RSpec.describe Skriptorium::ImageUrls do
   describe '.all_image_urls' do
     it 'collects markdown image urls' do
@@ -20,7 +22,8 @@ RSpec.describe Skriptorium::ImageUrls do
     end
 
     it 'picks the largest variant from srcset' do
-      content = '<img src="https://example.com/small.png" srcset="https://example.com/a.png 300w, https://example.com/b.png 1200w">'
+      content = '<img src="https://example.com/small.png" ' \
+                'srcset="https://example.com/a.png 300w, https://example.com/b.png 1200w">'
       expect(described_class.all_image_urls(content)).to eq(
         ['https://example.com/small.png', 'https://example.com/b.png']
       )
@@ -40,7 +43,7 @@ RSpec.describe Skriptorium::ImageUrls do
     end
 
     it 'filters by known extensions by default' do
-      content = "[link](https://example.com/page.html) ![img](https://example.com/image.jpg)"
+      content = '[link](https://example.com/page.html) ![img](https://example.com/image.jpg)'
       expect(described_class.all_image_urls(content)).to eq(['https://example.com/image.jpg'])
     end
 

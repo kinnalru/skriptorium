@@ -1,8 +1,12 @@
+# frozen_string_literal: true
+
 require 'faraday'
 require 'base64'
 
 module Skriptorium
   module GitHubPages
+    # Commits rendered Markdown posts to a GitHub repository
+    # (e.g. a GitHub Pages Jekyll _posts directory) via the Contents API.
     class Destination < BaseDestination
       def initialize(config)
         super

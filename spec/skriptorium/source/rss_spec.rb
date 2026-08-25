@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 RSpec.describe Skriptorium::RSS::Source do
   let(:fixture_path) { 'test/fixtures/rss_teletype.xml' }
   let(:rss_xml) { File.read(fixture_path) }
