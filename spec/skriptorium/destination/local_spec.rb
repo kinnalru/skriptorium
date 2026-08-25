@@ -58,4 +58,132 @@ RSpec.describe Skriptorium::Local::Destination do
       expect(File).to exist(File.join(nested, 'test_article.html'))
     end
   end
+
+  describe '#publish with images' do
+    let(:png_body) { "\x89PNG\r\n\x1A\n binary data".b }
+
+    def image_stub(url, body: png_body, content_type: 'image/png', disposition: nil, status: 200)
+      headers = { 'Content-Type' => content_type }
+      headers['Content-Disposition'] = disposition if disposition
+      stub_request(:get, url).to_return(status: status, body: body, headers: headers)
+    end
+
+    def publish_with(content, cover_image: nil)
+      a = Skriptorium::Article.new(
+        id: '999',
+        title: 'Test Article',
+        content: content,
+        cover_image: cover_image,
+        published_at: DateTime.new(2023, 1, 1),
+        slug: 'test-article'
+      )
+      destination.publish(a)
+    end
+
+    it 'downloads markdown images into slug directory' do
+      image_stub('https://example.com/img1.png')
+      image_stub('https://example.com/img2.jpg', content_type: 'image/jpeg')
+
+      publish_with("![one](https://example.com/img1.png)\n\n![two](https://example.com/img2.jpg)")
+
+      expect(File).to exist(File.join(tmp_dir, 'test_article', 'img1.png'))
+      expect(File).to exist(File.join(tmp_dir, 'test_article', 'img2.jpg'))
+      expect(File.binread(File.join(tmp_dir, 'test_article', 'img1.png'))).to eq(png_body)
+    end
+
+    it 'downloads html img images' do
+      image_stub('https://example.com/html.png')
+
+      publish_with('<p>Text</p><img src="https://example.com/html.png" width="200">')
+
+      expect(File).to exist(File.join(tmp_dir, 'test_article', 'html.png'))
+    end
+
+    it 'saves cover_image as cover.ext' do
+      image_stub('https://example.com/cover.jpeg', content_type: 'image/jpeg')
+
+      publish_with('No images in text', cover_image: 'https://example.com/cover.jpeg')
+
+      expect(File).to exist(File.join(tmp_dir, 'test_article', 'cover.jpg'))
+    end
+
+    it 'unwraps cover_image dev.to thumbnail to full resolution' do
+      original = 'https://dev-to-uploads.s3.amazonaws.com/uploads/articles/cover.jpeg'
+      image_stub(original, content_type: 'image/jpeg')
+
+      wrapped = 'https://media2.dev.to/dynamic/image/width=420,fit=cover/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Fcover.jpeg'
+      publish_with('No images in text', cover_image: wrapped)
+
+      expect(File).to exist(File.join(tmp_dir, 'test_article', 'cover.jpg'))
+    end
+
+    it 'unwraps dev.to thumbnails and downloads full resolution image' do
+      original = 'https://dev-to-uploads.s3.amazonaws.com/uploads/articles/s4xvgxity0fxelhw4pp5.jpeg'
+      image_stub(original, content_type: 'image/jpeg')
+
+      publish_with("![cover](https://media2.dev.to/dynamic/image/width=1000,fit=cover/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Fs4xvgxity0fxelhw4pp5.jpeg)")
+
+      expect(File).to exist(File.join(tmp_dir, 'test_article', 's4xvgxity0fxelhw4pp5.jpeg'))
+    end
+
+    it 'uses utf-8 content-disposition filename' do
+      image_stub('https://example.com/dl.png', disposition: "attachment; filename*=UTF-8''%D1%84%D0%BE%D1%82%D0%BE.png")
+
+      publish_with('![x](https://example.com/dl.png)')
+
+      expect(File).to exist(File.join(tmp_dir, 'test_article', 'фото.png'))
+    end
+
+    it 'falls back to plain content-disposition filename' do
+      image_stub('https://example.com/dl.png', disposition: 'attachment; filename="custom name.png"')
+
+      publish_with('![x](https://example.com/dl.png)')
+
+      expect(File).to exist(File.join(tmp_dir, 'test_article', 'custom name.png'))
+    end
+
+    it 'uses content-type extension when url has none' do
+      image_stub('https://example.com/get?id=1')
+
+      publish_with('![x](https://example.com/get?id=1)')
+
+      expect(File).to exist(File.join(tmp_dir, 'test_article', 'get.png'))
+    end
+
+    it 'does not overwrite file when name collides' do
+      image_stub('https://example.com/a/photo.png')
+      image_stub('https://example.com/b/photo.png')
+
+      publish_with('![x](https://example.com/a/photo.png) ![y](https://example.com/b/photo.png)')
+
+      expect(File).to exist(File.join(tmp_dir, 'test_article', 'photo.png'))
+      expect(File).to exist(File.join(tmp_dir, 'test_article', 'photo-1.png'))
+    end
+
+    it 'skips existing image files' do
+      image_stub('https://example.com/img1.png')
+      FileUtils.mkdir_p(File.join(tmp_dir, 'test_article'))
+      existing = File.join(tmp_dir, 'test_article', 'img1.png')
+      File.write(existing, 'existing')
+
+      expect { publish_with('![one](https://example.com/img1.png)') }.not_to raise_error
+      expect(File.read(existing)).to eq('existing')
+    end
+
+    it 'skips non-image responses' do
+      image_stub('https://example.com/page', content_type: 'text/html; charset=utf-8')
+
+      expect { publish_with('![x](https://example.com/page)') }.not_to raise_error
+      expect(Dir.children(File.join(tmp_dir, 'test_article'))).to be_empty
+    end
+
+    it 'does not fail publish when download errors' do
+      stub_request(:get, 'https://example.com/broken.png').to_return(status: 404)
+
+      expect { publish_with('![x](https://example.com/broken.png)') }.not_to raise_error
+
+      file_path = File.join(tmp_dir, 'test_article.html')
+      expect(File).to exist(file_path)
+    end
+  end
 end

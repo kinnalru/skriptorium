@@ -9,11 +9,13 @@ require 'rss'
 require_relative 'skriptorium/version'
 require_relative 'skriptorium/config'
 require_relative 'skriptorium/article'
+require_relative 'skriptorium/image_urls'
 require_relative 'skriptorium/base_source'
 require_relative 'skriptorium/base_destination'
 require_relative 'skriptorium/dev_to/source'
 require_relative 'skriptorium/dev_to/destination'
 require_relative 'skriptorium/rss/source'
+require_relative 'skriptorium/teletype/source'
 require_relative 'skriptorium/github_pages/destination'
 require_relative 'skriptorium/blogger/destination'
 require_relative 'skriptorium/local/destination'
@@ -65,6 +67,7 @@ module Skriptorium
     case source_config['type']
     when 'dev_to' then DevTo::Source.new(source_config)
     when 'rss' then RSS::Source.new(source_config)
+    when 'teletype' then Teletype::Source.new(source_config)
     else raise Error, "Unknown source type: #{source_config['type']}"
     end
   end

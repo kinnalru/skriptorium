@@ -3,6 +3,10 @@ source:
   username: your_username
   limit: 10
 
+# Alternative sources:
+#   type: rss      # url: https://example.com/feed.xml
+#   type: teletype # url: https://teletype.media/@your_uri (full blog path)
+
 destinations:
   - type: dev_to
     api_key: ${DEV_TO_API_KEY}
@@ -25,3 +29,7 @@ destinations:
     client_id: ${BLOGGER_CLIENT_ID}
     client_secret: ${BLOGGER_CLIENT_SECRET}
     refresh_token: ${BLOGGER_REFRESH_TOKEN}
+
+  - type: local
+    path: ./output
+    format: html

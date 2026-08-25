@@ -18,6 +18,7 @@ RSpec.describe Skriptorium::RSS::Source do
     expect(first.content).to be_a(String)
     expect(first.content).not_to be_empty
     expect(first.published_at).to be_a(DateTime)
+    expect(first.published_at.strftime('%Y-%m-%d %H:%M:%S %z')).to eq('2026-07-21 15:46:22 +0000')
     expect(first.slug).to include('syncerman')
     expect(first.slug).to include('bash')
     expect(first.slug).to include('go_cli')

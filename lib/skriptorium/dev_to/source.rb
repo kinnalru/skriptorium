@@ -3,53 +3,29 @@ require 'faraday'
 module Skriptorium
   module DevTo
     class Source < BaseSource
+      BASE_URL = 'https://dev.to/api/'.freeze
+      PAGE_SIZE = 20
+
       def initialize(config)
         super
         @username = config['username']
         @api_key = config['api_key']
       end
 
+      # Lazily yields all articles, iterating every API page.
+      # The caller is responsible for limiting the stream.
       def fetch
-        items = if @api_key
-                  fetch_me_articles
-                else
-                  fetch_public_articles
-                end
-
         Enumerator.new do |y|
-          items.each do |item|
-            y << self.class.to_article(item)
+          page = 1
+
+          loop do
+            items = fetch_items_page(page)
+            break if items.empty?
+
+            yield_articles(items, y)
+            page += 1
+            break if items.length < PAGE_SIZE
           end
-        end
-      end
-
-      private
-
-      def fetch_me_articles
-        client = Faraday.new(url: 'https://dev.to/api/') do |builder|
-          builder.headers['api-key'] = @api_key
-          builder.adapter Faraday.default_adapter
-        end
-
-        response = client.get('articles/me.json', { 'per_page' => 20 })
-
-        raise "Dev.to API error: #{response.status} - #{response.body}" unless response.success?
-
-        JSON.parse(response.body)
-      end
-
-      def fetch_public_articles
-        client = Faraday.new(url: 'https://dev.to/api/')
-
-        list_response = client.get('articles.json', { 'username' => @username, 'per_page' => 20 })
-        raise "Dev.to API error: #{list_response.status} - #{list_response.body}" unless list_response.success?
-
-        list = JSON.parse(list_response.body)
-        list.map do |item|
-          full_response = client.get("articles/#{item['id']}.json")
-          raise "Dev.to API error fetching article #{item['id']}: #{full_response.status}" unless full_response.success?
-
-          JSON.parse(full_response.body)
         end
       end
 
@@ -65,6 +41,56 @@ module Skriptorium
           slug: item['slug'],
           markdown: true
         )
+      end
+
+      private
+
+      def yield_articles(items, y)
+        items.each do |item|
+          article = build_article(item)
+          y << article if article
+        end
+      end
+
+      def fetch_items_page(page)
+        if @api_key
+          fetch_page('articles/me.json', page)
+        else
+          fetch_page('articles.json', page, 'username' => @username)
+        end
+      end
+
+      def fetch_page(path, page, params = {})
+        response = with_client do |client|
+          client.get(path, params.merge('per_page' => PAGE_SIZE, 'page' => page))
+        end
+        raise "Dev.to API error: #{response.status} - #{response.body}" unless response.success?
+
+        JSON.parse(response.body)
+      end
+
+      # List items from the public endpoint carry no body, so each article
+      # is fetched individually; /me items are already complete.
+      def build_article(item)
+        full = @api_key ? item : fetch_article(item['id'])
+        self.class.to_article(full)
+      rescue StandardError => e
+        warn "  [WARN] Dev.to: failed to fetch article #{item['id']}: #{e.class} #{e.message}"
+        nil
+      end
+
+      def fetch_article(id)
+        response = with_client { |client| client.get("articles/#{id}.json") }
+        raise "Dev.to API error fetching article #{id}: #{response.status}" unless response.success?
+
+        JSON.parse(response.body)
+      end
+
+      def with_client(&block)
+        (@client ||= Faraday.new(url: BASE_URL) do |builder|
+          builder.headers['api-key'] = @api_key if @api_key
+          builder.adapter Faraday.default_adapter
+        end).then(&block)
       end
     end
   end

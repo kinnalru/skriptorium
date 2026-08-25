@@ -1,8 +1,8 @@
 require 'fastimage'
+require_relative 'image_urls'
 
 module Skriptorium
   class BaseSource
-    IMAGE_EXTENSIONS = %w[.png .jpg .jpeg].freeze
     MIN_IMAGE_WIDTH = 100
 
     attr_reader :config, :limit
@@ -18,11 +18,9 @@ module Skriptorium
       raise NotImplementedError, "#{self.class} must implement #fetch"
     end
 
+    # @return [Array<Article>]
     def fetch_latest
-      stream = fetch
-      filtered = apply_filter(stream)
-      enriched = filtered.map { |article| enrich_article(article) }
-      enriched.first(@limit)
+      apply_filter(fetch.lazy).first(@limit).map { |article| enrich_article(article) }
     end
 
     def apply_filter(stream)
@@ -52,20 +50,8 @@ module Skriptorium
     end
 
     def extract_cover_image(content)
-      return nil if content.nil? || content.to_s.strip.empty?
-
-      # 1. HTML img tags first — they may have width/height attributes
-      content.scan(/<img[^>]*>/i).each do |img_tag|
-        src = extract_src(img_tag)
-        next unless src && image_url?(src)
-        return src if image_large_enough?(src)
-      end
-
-      # 2. Markdown images
-      content.scan(/!\[.*?\]\((.+?)\)/).each do |match|
-        url = match[0].split(' ').first
-        next unless image_url?(url)
-        return url if image_large_enough?(url)
+      ImageUrls.image_candidates(content).each do |url, width|
+        return url if image_large_enough?(url, width)
       end
 
       nil
@@ -73,18 +59,9 @@ module Skriptorium
 
     private
 
-    def image_url?(url)
-      return false if url.nil? || url.empty?
+    def image_large_enough?(url, width = nil)
+      return width.to_i > MIN_IMAGE_WIDTH unless width.nil?
 
-      ext = File.extname(url.split('?').first.split('#').first).downcase
-      IMAGE_EXTENSIONS.include?(ext)
-    end
-
-    def extract_src(img_tag)
-      img_tag.match(/src=["']([^"']+)["']/i)&.[](1)
-    end
-
-    def image_large_enough?(url)
       check_remote_width(url)
     rescue StandardError
       false

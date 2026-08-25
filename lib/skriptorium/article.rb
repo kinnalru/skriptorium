@@ -15,7 +15,7 @@ module Skriptorium
       @title = attrs.fetch(:title).to_s.strip
       @tags = attrs[:tags] || []
       @canonical_url = attrs[:canonical_url]&.strip
-      @published_at = attrs[:published_at] || DateTime.now
+      @published_at = self.class.to_utc(attrs[:published_at] || DateTime.now)
       @cover_image = attrs[:cover_image]
 
       @slug = attrs[:slug]&.strip || stable_slug
@@ -106,10 +106,27 @@ module Skriptorium
       end
     end
 
-    def self.parse_date(str)
-      DateTime.parse(str) if str
+    # Accepts date strings (RFC-822, ISO-8601, ...) and Date/Time/DateTime objects.
+    # @return [DateTime, nil] normalized to UTC
+    def self.parse_date(value)
+      to_utc(
+        case value
+        when nil then nil
+        when DateTime then value
+        when Time then value.to_datetime
+        else DateTime.parse(value.to_s)
+        end
+      )
     rescue StandardError
       nil
+    end
+
+    # @return [DateTime, Time, nil] normalized to UTC
+    def self.to_utc(time)
+      return nil if time.nil?
+
+      time = time.to_datetime if time.is_a?(Date) && !time.is_a?(DateTime)
+      time.is_a?(DateTime) ? time.new_offset(0) : time.getutc
     end
   end
 end

@@ -3,7 +3,7 @@
 /vendor/bundle/
 /vendor/ruby/
 vendor/cache
-local/
+/local
 spec/examples.txt
 
 # build artifacts

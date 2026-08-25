@@ -33,6 +33,7 @@ skriptorium/
 │   ├── skriptorium.rb       # Main module, runner logic
 │   ├── skriptorium/
 │   │   ├── article.rb          # Article model
+│   │   ├── image_urls.rb       # Image URL extraction (HTML/Markdown) + full resolution resolving
 │   │   ├── base_source.rb      # Base class for sources
 │   │   ├── base_destination.rb # Base class for destinations
 │   │   ├── config.rb           # YAML config loader with ${ENV} interpolation
@@ -42,6 +43,9 @@ skriptorium/
 │   │   │   └── destination.rb  # Dev.to destination implementation
 │   │   ├── rss/
 │   │   │   └── source.rb       # RSS source implementation
+│   │   ├── teletype/
+│   │       ├── html.rb         # Teletype article page parser (Vue noise cleanup)
+│   │       └── source.rb       # Teletype source implementation
 │   │   ├── hashnode/
 │   │   │   └── destination.rb  # Hashnode destination (Playwright)
 │   │   ├── github_pages/
@@ -49,7 +53,7 @@ skriptorium/
 │   │   ├── blogger/
 │   │   │   └── destination.rb  # Blogger destination
 │   │   └── local/
-│   │       └── destination.rb  # Local file destination
+│   │       └── destination.rb  # Local file destination (article file + images in <slug>/ dir)
 ├── spec/
 ├── test/
 │   └── fixtures/           # Real downloaded test data

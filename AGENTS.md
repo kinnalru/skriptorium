@@ -14,7 +14,8 @@ Guidelines for autonomous coding agents working on `Skriptorium`.
 - **Плагиновая архитектура** — новые source/destination добавляются через наследование от `BaseSource` / `BaseDestination`, а не через изменение основного модуля.
 - **Playwright — опциональная зависимость** — hashnode destination использует `playwright-ruby-client`, но gem должен собираться без него (`rescue LoadError`).
 - **hasnode**- вообще надо игнорировать
-
+- НЕ делай `git commit` пока явно не попросят
+- всегда надо использовать время в зоне UTC
 ---
 
 ## Current Project Guides
