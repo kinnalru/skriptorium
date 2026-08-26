@@ -2,6 +2,7 @@
 
 require 'fileutils'
 require 'faraday'
+require 'faraday/follow_redirects'
 require_relative '../image_urls'
 
 module Skriptorium
@@ -24,72 +25,107 @@ module Skriptorium
         'image/avif' => '.avif'
       }.freeze
 
+      MARKDOWN_IMAGE_RX = /(!\[[^\]]*\]\()(\S+?)(\s+"[^"]*")?(\))/
+      MARKDOWN_LINK_RX = /(\[[^\]]*\]\()(\S+?)(\s+"[^"]*")?(\))/
+      HTML_IMG_SRC_RX = /(<img[^>]*?\ssrc=["'])([^"']+)(["'])/i
+      HTML_IMG_SRCSET_RX = /(<img[^>]*?\ssrcset=["'])([^"']+)(["'])/i
+      HTML_A_HREF_RX = /(<a[^>]*?\shref=["'])([^"']+)(["'])/i
+      FRONT_MATTER_IMAGE_RX = /^((?:cover_image|image):\s*)(\S+)(\s*)$/
+
       def initialize(config)
         super
         @path = config['path']
         @format = config.fetch('format', 'html')
+        @rewrite_image_links = config.fetch('rewrite_image_links', false)
       end
 
       def exists?(article)
         File.exist?(filepath(article))
       end
 
-      def publish(article)
+      def publish(article, index: nil)
         FileUtils.mkdir_p(@path)
 
-        if @format == 'html'
-          File.write(filepath(article), article.to_html)
-        else
-          File.write(filepath(article), article.to_markdown)
-        end
-        puts "  Saved to Local: #{filepath(article)}"
-        download_images(article)
+        downloads = download_images(article, index: index)
+        content = @format == 'html' ? article.to_html : article.to_markdown
+        content = rewrite_image_links(content, downloads) if @rewrite_image_links
+
+        path = filepath(article, index: index)
+        File.write(path, content)
+        puts "  Saved to Local: #{path}"
       end
 
       private
 
-      def filepath(article)
-        File.join(@path, "#{article.stable_slug}.#{@format}")
+      def filepath(article, index: nil)
+        if index
+          File.join(@path, "#{index}_#{article.stable_slug}.#{@format}")
+        else
+          File.join(@path, "#{article.stable_slug}.#{@format}")
+        end
       end
 
-      def images_dir(article)
-        File.join(@path, article.stable_slug)
+      def images_dir(article, index: nil)
+        if index
+          File.join(@path, "#{index}_#{article.stable_slug}")
+        else
+          File.join(@path, article.stable_slug)
+        end
       end
 
-      def download_images(article)
-        cover = ImageUrls.full_resolution_url(article.cover_image.to_s.strip)
+      # Downloads all images of the article.
+      # @return [Hash<String, String>] full resolution image URL => path
+      #   relative to the saved article file
+      def download_images(article, index: nil)
+        cover_url = ImageUrls.full_resolution_url(article.cover_image.to_s.strip)
         urls = ImageUrls.all_image_urls(article.content, image_extensions: nil)
-        urls.unshift(cover) unless cover.empty?
+        urls.unshift(cover_url) unless cover_url.empty?
         urls.uniq!
-        return if urls.empty?
+        return {} if urls.empty?
 
-        dir = images_dir(article)
+        dir = images_dir(article, index: index)
         FileUtils.mkdir_p(dir)
         used_names = Hash.new(0)
 
-        urls.each do |url|
-          next if download_image(url, dir, used_names, base_name: url == cover ? 'cover' : nil)
+        urls.each_with_object({}) do |url, downloads|
+          filename = download_image(url, dir, used_names, base_name: url == cover_url ? 'cover' : nil)
+          if filename.nil?
+            fallback_url = url.to_s.sub('teletype.in', 'teletype.media')
+            if fallback_url != url
+              filename = download_image(fallback_url, dir, used_names,
+                                        base_name: fallback_url == cover_url ? 'cover' : nil)
+            end
+          end
+          next if filename.nil?
 
-          url = url.to_s.sub('teletype.in', 'teletype.media')
-          download_image(url, dir, used_names, base_name: url == cover ? 'cover' : nil)
+          downloads[url] = File.join(File.basename(dir), filename)
         end
       end
 
       def download_image(url, dir, used_names, base_name: nil)
         response = fetch_image(url)
         content_type = image_content_type(url, response)
-        return if content_type.nil?
+        return nil if content_type.nil?
 
-        filename = image_filename(url, response.headers['Content-Disposition'], content_type, used_names, base_name)
+        effective_url = response.env[:url] || url
+        filename = image_filename(effective_url, response.headers['Content-Disposition'],
+                                  content_type, used_names, base_name)
         save_image(response.body, File.join(dir, filename))
-        true
+        filename
       rescue StandardError => e
         warn "  [WARN] Local: failed to download #{url}: #{e.class} #{e.message}"
-        false
+        nil
       end
 
       def fetch_image(url)
-        Faraday.get(url, nil, { 'User-Agent' => USER_AGENT })
+        image_connection.get(url)
+      end
+
+      def image_connection
+        @image_connection ||= Faraday.new do |conn|
+          conn.headers['User-Agent'] = USER_AGENT
+          conn.response :follow_redirects, limit: 5
+        end
       end
 
       def image_content_type(url, response)
@@ -110,11 +146,11 @@ module Skriptorium
       def save_image(body, target)
         if File.exist?(target)
           puts "  Image already exists: #{target}"
-          return
+        else
+          File.binwrite(target, body)
+          puts "  Saved image: #{target}"
         end
-
-        File.binwrite(target, body)
-        puts "  Saved image: #{target}"
+        target
       end
 
       def image_filename(url, content_disposition, content_type, used_names, base_name)
@@ -171,6 +207,41 @@ module Skriptorium
         name = File.basename(name.to_s)
         name = name.gsub(%r{[\x00-\x1f/\\]}, '_').strip
         name.empty? || name == '.' || name == '..' ? 'image' : name
+      end
+
+      # Replaces remote image URLs with paths of downloaded copies.
+      # Handles markdown and html images (including images wrapped in links),
+      # srcset entries and cover_image/image front matter values.
+      def rewrite_image_links(text, downloads)
+        return text if downloads.empty?
+
+        text.gsub(MARKDOWN_IMAGE_RX) { rewrite_url_match(Regexp.last_match, downloads) }
+            .gsub(HTML_IMG_SRC_RX) { rewrite_url_match(Regexp.last_match, downloads) }
+            .gsub(HTML_IMG_SRCSET_RX) { rewrite_srcset_match(Regexp.last_match, downloads) }
+            .gsub(MARKDOWN_LINK_RX) { rewrite_url_match(Regexp.last_match, downloads) }
+            .gsub(HTML_A_HREF_RX) { rewrite_url_match(Regexp.last_match, downloads) }
+            .gsub(FRONT_MATTER_IMAGE_RX) { rewrite_url_match(Regexp.last_match, downloads) }
+      end
+
+      def rewrite_url_match(match, downloads)
+        path = local_image_path(match[2], downloads)
+        return match[0] unless path
+
+        match.captures.tap { |parts| parts[1] = path }.join
+      end
+
+      def rewrite_srcset_match(match, downloads)
+        entries = match[2].split(',').map do |entry|
+          url, descriptor = entry.strip.split(/\s+/, 2)
+          path = local_image_path(url, downloads)
+          path ? [path, descriptor].compact.join(' ') : entry.strip
+        end
+        "#{match[1]}#{entries.join(', ')}#{match[3]}"
+      end
+
+      def local_image_path(url, downloads)
+        key = ImageUrls.full_resolution_url(url.to_s)
+        downloads[key] || downloads[url]
       end
     end
   end

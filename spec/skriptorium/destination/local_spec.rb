@@ -179,6 +179,18 @@ RSpec.describe Skriptorium::Local::Destination do
       expect(Dir.children(File.join(tmp_dir, 'test_article'))).to be_empty
     end
 
+    it 'follows redirects when downloading images' do
+      stub_request(:get, 'https://teletype.media/files/cover.jpeg')
+        .to_return(status: 302, headers: { 'Location' => 'https://cdn.example.com/files/cover.jpeg' })
+      stub_request(:get, 'https://cdn.example.com/files/cover.jpeg')
+        .to_return(status: 301, headers: { 'Location' => 'https://cdn2.example.com/real.png' })
+      image_stub('https://cdn2.example.com/real.png')
+
+      publish_with('![x](https://teletype.media/files/cover.jpeg)')
+
+      expect(File).to exist(File.join(tmp_dir, 'test_article', 'real.png'))
+    end
+
     it 'does not fail publish when download errors' do
       stub_request(:get, 'https://example.com/broken.png').to_return(status: 404)
 
@@ -186,6 +198,114 @@ RSpec.describe Skriptorium::Local::Destination do
 
       file_path = File.join(tmp_dir, 'test_article.html')
       expect(File).to exist(file_path)
+    end
+  end
+
+  describe '#publish with rewrite_image_links' do
+    let(:config) { { 'path' => tmp_dir, 'format' => 'html', 'rewrite_image_links' => true } }
+    let(:destination) { described_class.new(config) }
+    let(:png_body) { "\x89PNG\r\n\x1A\n binary data".b }
+
+    def image_stub(url, body: png_body, content_type: 'image/png', disposition: nil, status: 200)
+      headers = { 'Content-Type' => content_type }
+      headers['Content-Disposition'] = disposition if disposition
+      stub_request(:get, url).to_return(status: status, body: body, headers: headers)
+    end
+
+    def publish_with(content, cover_image: nil, format: 'html')
+      dest = format == 'html' ? destination : described_class.new(config.merge('format' => format))
+      a = Skriptorium::Article.new(
+        id: '999',
+        title: 'Test Article',
+        content: content,
+        cover_image: cover_image,
+        published_at: DateTime.new(2023, 1, 1),
+        slug: 'test-article',
+        html: true
+      )
+      dest.publish(a)
+      File.read(File.join(tmp_dir, "test_article.#{format}"))
+    end
+
+    it 'rewrites html img src to downloaded file' do
+      image_stub('https://example.com/img1.png')
+
+      content = publish_with('<p>Text</p><img src="https://example.com/img1.png">')
+
+      expect(content).to include('src="test_article/img1.png"')
+      expect(content).not_to include('https://example.com/img1.png')
+    end
+
+    it 'rewrites image wrapped in link when link points to the image' do
+      image_stub('https://example.com/img1.png')
+
+      content = publish_with('<a href="https://example.com/img1.png"><img src="https://example.com/img1.png"></a>')
+
+      expect(content).to include('href="test_article/img1.png"')
+      expect(content).to include('src="test_article/img1.png"')
+    end
+
+    it 'rewrites image inside link but keeps page links' do
+      image_stub('https://example.com/img1.png')
+
+      content = publish_with('<a href="https://example.com/page"><img src="https://example.com/img1.png"></a>')
+
+      expect(content).to include('href="https://example.com/page"')
+      expect(content).to include('src="test_article/img1.png"')
+    end
+
+    it 'rewrites image inside link in markdown output' do
+      image_stub('https://example.com/img1.png')
+
+      content = publish_with('<a href="https://example.com/page"><img src="https://example.com/img1.png"></a>',
+                             format: 'md')
+
+      expect(content).to include('](test_article/img1.png)')
+      expect(content).to include('](https://example.com/page)')
+    end
+
+    it 'rewrites srcset entries' do
+      image_stub('https://example.com/img1.png')
+      image_stub('https://example.com/img2.png')
+
+      content = publish_with('<img srcset="https://example.com/img1.png 300w, https://example.com/img2.png 800w">')
+
+      expect(content).to include('srcset="https://example.com/img1.png 300w, test_article/img2.png 800w"')
+    end
+
+    it 'rewrites cover_image and image in front matter' do
+      image_stub('https://example.com/cover.jpeg', content_type: 'image/jpeg')
+
+      content = publish_with('<p>No images</p>', cover_image: 'https://example.com/cover.jpeg', format: 'md')
+
+      expect(content).to include('cover_image: test_article/cover.jpg')
+      expect(content).to include('image: test_article/cover.jpg')
+      expect(content).not_to include('https://example.com/cover.jpeg')
+    end
+
+    it 'rewrites wrapped dev.to thumbnails' do
+      original = 'https://dev-to-uploads.s3.amazonaws.com/uploads/articles/s4xvgxity0fxelhw4pp5.jpeg'
+      image_stub(original, content_type: 'image/jpeg')
+      wrapped = 'https://media2.dev.to/dynamic/image/width=1000,fit=cover/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Fs4xvgxity0fxelhw4pp5.jpeg'
+
+      content = publish_with(%(<img src="#{wrapped}">))
+
+      expect(content).to include('src="test_article/s4xvgxity0fxelhw4pp5.jpeg"')
+      expect(content).not_to include(wrapped)
+    end
+
+    it 'does not rewrite when option is disabled' do
+      image_stub('https://example.com/img1.png')
+      dest = described_class.new('path' => tmp_dir, 'format' => 'html')
+
+      a = Skriptorium::Article.new(
+        id: '999', title: 'Test Article', content: '<img src="https://example.com/img1.png">',
+        published_at: DateTime.new(2023, 1, 1), slug: 'test-article', html: true
+      )
+      dest.publish(a)
+      content = File.read(File.join(tmp_dir, 'test_article.html'))
+
+      expect(content).to include('src="https://example.com/img1.png"')
     end
   end
 end

@@ -33,3 +33,4 @@ destinations:
   - type: local
     path: ./output
     format: html
+    # rewrite_image_links: true

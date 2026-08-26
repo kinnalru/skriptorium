@@ -27,6 +27,7 @@ Gem::Specification.new 'skriptorium' do |spec|
   spec.add_runtime_dependency 'activesupport', '~> 8.1'
   spec.add_runtime_dependency 'base64', '~> 0.3'
   spec.add_runtime_dependency 'faraday', '~> 2.14'
+  spec.add_runtime_dependency 'faraday-follow_redirects', '~> 0.4'
   spec.add_runtime_dependency 'front_matter_parser', '~> 1.0'
   spec.add_runtime_dependency 'redcarpet', '~> 3.6'
   spec.add_runtime_dependency 'reverse_markdown', '~> 3.0'

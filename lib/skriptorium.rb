@@ -57,10 +57,12 @@ module Skriptorium
         end
       end
 
-      to_publish.sort_by(&:published_at).each do |article|
+      to_publish.sort_by(&:published_at).each_with_index do |article, index|
         puts "  [PUBLISH] Publishing '#{article.title}' to #{destination.class.name}"
         if dry_run
           puts '    (dry-run mode, not actually publishing)'
+        elsif config.source['sort']
+          destination.publish(article, index: index)
         else
           destination.publish(article)
         end
