@@ -56,10 +56,6 @@ module Skriptorium
 
       private
 
-      def generate_filename(article)
-        "#{article.published_at.strftime('%Y-%m-%d')}-#{article.stable_slug}.md"
-      end
-
       def with_client(*args, **kwargs, &block)
         Faraday.new(*args, **kwargs) do |builder|
           builder.headers['Authorization'] = "token #{@token}"

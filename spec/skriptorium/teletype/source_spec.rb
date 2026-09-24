@@ -70,6 +70,23 @@ RSpec.describe Skriptorium::Teletype::Source do
       expect(article.tags).to eq(['games'])
     end
 
+    it 'adds tags from the tt-tags block on the page' do
+      item['topics'] = [{ 'id' => 366, 'uri' => 'blog', 'name' => 'блог' }]
+      article = described_class.to_article(item, example('2948925.html'), 'jerry_ru')
+
+      expect(article.tags).to eq(%w[child games дети игрызло семья])
+    end
+
+    it 'adds tags from <tt-tags><tt-tag name="..."> markup' do
+      html = example('6587988.html').sub('</article>',
+                                         '<tt-tags><tt-tag name="жюльверн">#жюльверн</tt-tag>' \
+                                         '<tt-tag name="книги">#книги</tt-tag>' \
+                                         '<tt-tag name="дети">#дети</tt-tag></tt-tags></article>')
+      article = described_class.to_article(item, html, 'jerry_ru')
+
+      expect(article.tags).to eq(%w[games дети жюльверн книги])
+    end
+
     it 'returns empty tags when section meta is missing' do
       article = described_class.to_article(item, example('8866841.html'), 'jerry_ru')
       expect(article.tags).to eq([])

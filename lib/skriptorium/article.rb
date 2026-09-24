@@ -17,7 +17,7 @@ module Skriptorium
     def initialize(attrs)
       @id = attrs[:id]
       @title = attrs.fetch(:title).to_s.strip
-      @tags = attrs[:tags] || []
+      @tags = [attrs[:tags]].flatten.compact.uniq.sort
       @canonical_url = attrs[:canonical_url]&.strip
       @published_at = self.class.to_utc(attrs[:published_at] || DateTime.now)
       @cover_image = attrs[:cover_image]

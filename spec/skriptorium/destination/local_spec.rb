@@ -32,7 +32,7 @@ RSpec.describe Skriptorium::Local::Destination do
 
     context 'when file exists' do
       before do
-        File.write(File.join(tmp_dir, 'test_article.html'), '<html></html>')
+        File.write(File.join(tmp_dir, '2023-01-01-test_article.html'), '<html></html>')
       end
 
       it 'returns true' do
@@ -45,7 +45,7 @@ RSpec.describe Skriptorium::Local::Destination do
     it 'saves article as HTML file' do
       expect { destination.publish(article) }.not_to raise_error
 
-      file_path = File.join(tmp_dir, 'test_article.html')
+      file_path = File.join(tmp_dir, '2023-01-01-test_article.html')
       expect(File).to exist(file_path)
       content = File.read(file_path)
       expect(content).to include('<h1>Hello World</h1>')
@@ -57,7 +57,7 @@ RSpec.describe Skriptorium::Local::Destination do
       dest = described_class.new('path' => nested)
       dest.publish(article)
 
-      expect(File).to exist(File.join(nested, 'test_article.html'))
+      expect(File).to exist(File.join(nested, '2023-01-01-test_article.html'))
     end
   end
 
@@ -88,9 +88,9 @@ RSpec.describe Skriptorium::Local::Destination do
 
       publish_with("![one](https://example.com/img1.png)\n\n![two](https://example.com/img2.jpg)")
 
-      expect(File).to exist(File.join(tmp_dir, 'test_article', 'img1.png'))
-      expect(File).to exist(File.join(tmp_dir, 'test_article', 'img2.jpg'))
-      expect(File.binread(File.join(tmp_dir, 'test_article', 'img1.png'))).to eq(png_body)
+      expect(File).to exist(File.join(tmp_dir, '2023-01-01-test_article', 'img1.png'))
+      expect(File).to exist(File.join(tmp_dir, '2023-01-01-test_article', 'img2.jpg'))
+      expect(File.binread(File.join(tmp_dir, '2023-01-01-test_article', 'img1.png'))).to eq(png_body)
     end
 
     it 'downloads html img images' do
@@ -98,7 +98,7 @@ RSpec.describe Skriptorium::Local::Destination do
 
       publish_with('<p>Text</p><img src="https://example.com/html.png" width="200">')
 
-      expect(File).to exist(File.join(tmp_dir, 'test_article', 'html.png'))
+      expect(File).to exist(File.join(tmp_dir, '2023-01-01-test_article', 'html.png'))
     end
 
     it 'saves cover_image as cover.ext' do
@@ -106,7 +106,7 @@ RSpec.describe Skriptorium::Local::Destination do
 
       publish_with('No images in text', cover_image: 'https://example.com/cover.jpeg')
 
-      expect(File).to exist(File.join(tmp_dir, 'test_article', 'cover.jpg'))
+      expect(File).to exist(File.join(tmp_dir, '2023-01-01-test_article', 'cover.jpg'))
     end
 
     it 'unwraps cover_image dev.to thumbnail to full resolution' do
@@ -116,7 +116,7 @@ RSpec.describe Skriptorium::Local::Destination do
       wrapped = 'https://media2.dev.to/dynamic/image/width=420,fit=cover/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Fcover.jpeg'
       publish_with('No images in text', cover_image: wrapped)
 
-      expect(File).to exist(File.join(tmp_dir, 'test_article', 'cover.jpg'))
+      expect(File).to exist(File.join(tmp_dir, '2023-01-01-test_article', 'cover.jpg'))
     end
 
     it 'unwraps dev.to thumbnails and downloads full resolution image' do
@@ -125,7 +125,7 @@ RSpec.describe Skriptorium::Local::Destination do
 
       publish_with('![cover](https://media2.dev.to/dynamic/image/width=1000,fit=cover/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Fs4xvgxity0fxelhw4pp5.jpeg)')
 
-      expect(File).to exist(File.join(tmp_dir, 'test_article', 's4xvgxity0fxelhw4pp5.jpeg'))
+      expect(File).to exist(File.join(tmp_dir, '2023-01-01-test_article', 's4xvgxity0fxelhw4pp5.jpeg'))
     end
 
     it 'uses utf-8 content-disposition filename' do
@@ -133,7 +133,7 @@ RSpec.describe Skriptorium::Local::Destination do
 
       publish_with('![x](https://example.com/dl.png)')
 
-      expect(File).to exist(File.join(tmp_dir, 'test_article', 'фото.png'))
+      expect(File).to exist(File.join(tmp_dir, '2023-01-01-test_article', 'фото.png'))
     end
 
     it 'falls back to plain content-disposition filename' do
@@ -141,7 +141,7 @@ RSpec.describe Skriptorium::Local::Destination do
 
       publish_with('![x](https://example.com/dl.png)')
 
-      expect(File).to exist(File.join(tmp_dir, 'test_article', 'custom name.png'))
+      expect(File).to exist(File.join(tmp_dir, '2023-01-01-test_article', 'custom name.png'))
     end
 
     it 'uses content-type extension when url has none' do
@@ -149,7 +149,7 @@ RSpec.describe Skriptorium::Local::Destination do
 
       publish_with('![x](https://example.com/get?id=1)')
 
-      expect(File).to exist(File.join(tmp_dir, 'test_article', 'get.png'))
+      expect(File).to exist(File.join(tmp_dir, '2023-01-01-test_article', 'get.png'))
     end
 
     it 'does not overwrite file when name collides' do
@@ -158,14 +158,14 @@ RSpec.describe Skriptorium::Local::Destination do
 
       publish_with('![x](https://example.com/a/photo.png) ![y](https://example.com/b/photo.png)')
 
-      expect(File).to exist(File.join(tmp_dir, 'test_article', 'photo.png'))
-      expect(File).to exist(File.join(tmp_dir, 'test_article', 'photo-1.png'))
+      expect(File).to exist(File.join(tmp_dir, '2023-01-01-test_article', 'photo.png'))
+      expect(File).to exist(File.join(tmp_dir, '2023-01-01-test_article', 'photo-1.png'))
     end
 
     it 'skips existing image files' do
       image_stub('https://example.com/img1.png')
-      FileUtils.mkdir_p(File.join(tmp_dir, 'test_article'))
-      existing = File.join(tmp_dir, 'test_article', 'img1.png')
+      FileUtils.mkdir_p(File.join(tmp_dir, '2023-01-01-test_article'))
+      existing = File.join(tmp_dir, '2023-01-01-test_article', 'img1.png')
       File.write(existing, 'existing')
 
       expect { publish_with('![one](https://example.com/img1.png)') }.not_to raise_error
@@ -176,7 +176,7 @@ RSpec.describe Skriptorium::Local::Destination do
       image_stub('https://example.com/page', content_type: 'text/html; charset=utf-8')
 
       expect { publish_with('![x](https://example.com/page)') }.not_to raise_error
-      expect(Dir.children(File.join(tmp_dir, 'test_article'))).to be_empty
+      expect(Dir.children(File.join(tmp_dir, '2023-01-01-test_article'))).to be_empty
     end
 
     it 'follows redirects when downloading images' do
@@ -188,7 +188,7 @@ RSpec.describe Skriptorium::Local::Destination do
 
       publish_with('![x](https://teletype.media/files/cover.jpeg)')
 
-      expect(File).to exist(File.join(tmp_dir, 'test_article', 'real.png'))
+      expect(File).to exist(File.join(tmp_dir, '2023-01-01-test_article', 'real.png'))
     end
 
     it 'does not fail publish when download errors' do
@@ -196,7 +196,7 @@ RSpec.describe Skriptorium::Local::Destination do
 
       expect { publish_with('![x](https://example.com/broken.png)') }.not_to raise_error
 
-      file_path = File.join(tmp_dir, 'test_article.html')
+      file_path = File.join(tmp_dir, '2023-01-01-test_article.html')
       expect(File).to exist(file_path)
     end
   end
@@ -224,7 +224,7 @@ RSpec.describe Skriptorium::Local::Destination do
         html: true
       )
       dest.publish(a)
-      File.read(File.join(tmp_dir, "test_article.#{format}"))
+      File.read(File.join(tmp_dir, "2023-01-01-test_article.#{format}"))
     end
 
     it 'rewrites html img src to downloaded file' do
@@ -232,7 +232,7 @@ RSpec.describe Skriptorium::Local::Destination do
 
       content = publish_with('<p>Text</p><img src="https://example.com/img1.png">')
 
-      expect(content).to include('src="test_article/img1.png"')
+      expect(content).to include('src="2023-01-01-test_article/img1.png"')
       expect(content).not_to include('https://example.com/img1.png')
     end
 
@@ -241,8 +241,8 @@ RSpec.describe Skriptorium::Local::Destination do
 
       content = publish_with('<a href="https://example.com/img1.png"><img src="https://example.com/img1.png"></a>')
 
-      expect(content).to include('href="test_article/img1.png"')
-      expect(content).to include('src="test_article/img1.png"')
+      expect(content).to include('href="2023-01-01-test_article/img1.png"')
+      expect(content).to include('src="2023-01-01-test_article/img1.png"')
     end
 
     it 'rewrites image inside link but keeps page links' do
@@ -251,7 +251,7 @@ RSpec.describe Skriptorium::Local::Destination do
       content = publish_with('<a href="https://example.com/page"><img src="https://example.com/img1.png"></a>')
 
       expect(content).to include('href="https://example.com/page"')
-      expect(content).to include('src="test_article/img1.png"')
+      expect(content).to include('src="2023-01-01-test_article/img1.png"')
     end
 
     it 'rewrites image inside link in markdown output' do
@@ -260,7 +260,7 @@ RSpec.describe Skriptorium::Local::Destination do
       content = publish_with('<a href="https://example.com/page"><img src="https://example.com/img1.png"></a>',
                              format: 'md')
 
-      expect(content).to include('](test_article/img1.png)')
+      expect(content).to include('](2023-01-01-test_article/img1.png)')
       expect(content).to include('](https://example.com/page)')
     end
 
@@ -270,7 +270,7 @@ RSpec.describe Skriptorium::Local::Destination do
 
       content = publish_with('<img srcset="https://example.com/img1.png 300w, https://example.com/img2.png 800w">')
 
-      expect(content).to include('srcset="https://example.com/img1.png 300w, test_article/img2.png 800w"')
+      expect(content).to include('srcset="https://example.com/img1.png 300w, 2023-01-01-test_article/img2.png 800w"')
     end
 
     it 'rewrites cover_image and image in front matter' do
@@ -278,8 +278,8 @@ RSpec.describe Skriptorium::Local::Destination do
 
       content = publish_with('<p>No images</p>', cover_image: 'https://example.com/cover.jpeg', format: 'md')
 
-      expect(content).to include('cover_image: test_article/cover.jpg')
-      expect(content).to include('image: test_article/cover.jpg')
+      expect(content).to include('cover_image: 2023-01-01-test_article/cover.jpg')
+      expect(content).to include('image: 2023-01-01-test_article/cover.jpg')
       expect(content).not_to include('https://example.com/cover.jpeg')
     end
 
@@ -290,7 +290,7 @@ RSpec.describe Skriptorium::Local::Destination do
 
       content = publish_with(%(<img src="#{wrapped}">))
 
-      expect(content).to include('src="test_article/s4xvgxity0fxelhw4pp5.jpeg"')
+      expect(content).to include('src="2023-01-01-test_article/s4xvgxity0fxelhw4pp5.jpeg"')
       expect(content).not_to include(wrapped)
     end
 
@@ -303,7 +303,7 @@ RSpec.describe Skriptorium::Local::Destination do
         published_at: DateTime.new(2023, 1, 1), slug: 'test-article', html: true
       )
       dest.publish(a)
-      content = File.read(File.join(tmp_dir, 'test_article.html'))
+      content = File.read(File.join(tmp_dir, '2023-01-01-test_article.html'))
 
       expect(content).to include('src="https://example.com/img1.png"')
     end

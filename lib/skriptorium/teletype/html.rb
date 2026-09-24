@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative 'tags'
+
 module Skriptorium
   module Teletype
     # Parses server-rendered Teletype article pages
@@ -64,6 +66,12 @@ module Skriptorium
         return [] if value.nil? || value.strip.empty?
 
         [value.strip]
+      end
+
+      # Hashtags from the tt-tags block, see Skriptorium::Teletype::Tags.
+      # @return [Array<String>] tag names without the leading '#'
+      def tags(html)
+        Tags.parse(html)
       end
 
       # @return [String, nil] canonical link href

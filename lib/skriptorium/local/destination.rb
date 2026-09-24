@@ -43,47 +43,39 @@ module Skriptorium
         File.exist?(filepath(article))
       end
 
-      def publish(article, index: nil)
+      def publish(article)
         FileUtils.mkdir_p(@path)
 
-        downloads = download_images(article, index: index)
+        downloads = download_images(article)
         content = @format == 'html' ? article.to_html : article.to_markdown
         content = rewrite_image_links(content, downloads) if @rewrite_image_links
 
-        path = filepath(article, index: index)
+        path = filepath(article)
         File.write(path, content)
         puts "  Saved to Local: #{path}"
       end
 
       private
 
-      def filepath(article, index: nil)
-        if index
-          File.join(@path, "#{index}_#{article.stable_slug}.#{@format}")
-        else
-          File.join(@path, "#{article.stable_slug}.#{@format}")
-        end
+      def filepath(article)
+        File.join(@path, "#{file_stem(article)}.#{@format}")
       end
 
-      def images_dir(article, index: nil)
-        if index
-          File.join(@path, "#{index}_#{article.stable_slug}")
-        else
-          File.join(@path, article.stable_slug)
-        end
+      def images_dir(article)
+        File.join(@path, file_stem(article))
       end
 
       # Downloads all images of the article.
       # @return [Hash<String, String>] full resolution image URL => path
       #   relative to the saved article file
-      def download_images(article, index: nil)
+      def download_images(article)
         cover_url = ImageUrls.full_resolution_url(article.cover_image.to_s.strip)
         urls = ImageUrls.all_image_urls(article.content, image_extensions: nil)
         urls.unshift(cover_url) unless cover_url.empty?
         urls.uniq!
         return {} if urls.empty?
 
-        dir = images_dir(article, index: index)
+        dir = images_dir(article)
         FileUtils.mkdir_p(dir)
         used_names = Hash.new(0)
 

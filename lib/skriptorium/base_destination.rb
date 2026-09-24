@@ -28,5 +28,15 @@ module Skriptorium
     def publish(article)
       raise NotImplementedError, "#{self.class} must implement #publish"
     end
+
+    # Timestamped name prefix shared by files and asset directories,
+    # e.g. "2026-07-21-my-article".
+    def file_stem(article)
+      "#{article.published_at.strftime('%Y-%m-%d')}-#{article.stable_slug}"
+    end
+
+    def generate_filename(article)
+      "#{file_stem(article)}.md"
+    end
   end
 end

@@ -43,7 +43,7 @@ module Skriptorium
           id: item['id'].to_s,
           title: Html.title(html) || item['title'],
           content: Html.content(html),
-          tags: Html.section(html),
+          tags: (Html.section(html) + Html.tags(html)).uniq,
           canonical_url: Html.canonical_url(html) || fallback_url(item, blog_uri),
           published_at: published_at(item, html),
           html: true

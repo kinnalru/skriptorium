@@ -66,6 +66,18 @@ RSpec.describe Skriptorium::Article do
     end
   end
 
+  describe '#tags' do
+    it 'normalizes tags to sorted and unique' do
+      article = described_class.new(title: 'T', content: 'x', tags: %w[zebra beta beta alpha])
+      expect(article.tags).to eq(%w[alpha beta zebra])
+    end
+
+    it 'handles nil and nested tags' do
+      article = described_class.new(title: 'T', content: 'x', tags: [nil, %w[b a], 'a'])
+      expect(article.tags).to eq(%w[a b])
+    end
+  end
+
   describe '#to_markdown front matter' do
     it 'formats dates in UTC' do
       article = described_class.new(
@@ -90,6 +102,16 @@ RSpec.describe Skriptorium::Article do
       keys = md.scan(/^(\w+):/).flatten
       expect(keys).to eq(keys.sort)
       expect(keys).to include('published', 'layout')
+    end
+
+    it 'saves tags sorted and unique in front matter' do
+      article = described_class.new(
+        title: 'T',
+        content: 'x',
+        tags: %w[санкции блог санкции it блог]
+      )
+      md = article.to_markdown
+      expect(md[/^tags:\n((?:- .*\n?)+)/, 1].lines.map(&:strip)).to eq(['- it', '- блог', '- санкции'])
     end
   end
 end
